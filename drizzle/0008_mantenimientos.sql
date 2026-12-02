@@ -26,4 +26,12 @@ ALTER TABLE "mantenimientos" ADD CONSTRAINT "mantenimientos_impresora_id_impreso
 ALTER TABLE "mantenimientos" ADD CONSTRAINT "mantenimientos_componente_id_componentes_id_fk" FOREIGN KEY ("componente_id") REFERENCES "public"."componentes"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "mantenimientos_impresora_idx" ON "mantenimientos" USING btree ("impresora_id");--> statement-breakpoint
 CREATE INDEX "mantenimientos_componente_idx" ON "mantenimientos" USING btree ("componente_id");--> statement-breakpoint
-CREATE INDEX "mantenimientos_proximo_idx" ON "mantenimientos" USING btree ("proximo_en");
+CREATE INDEX "mantenimientos_proximo_idx" ON "mantenimientos" USING btree ("proximo_en");--> statement-breakpoint
+CREATE TRIGGER impresoras_set_updated_at
+BEFORE UPDATE ON impresoras
+FOR EACH ROW
+EXECUTE FUNCTION set_updated_at();--> statement-breakpoint
+CREATE TRIGGER mantenimientos_set_updated_at
+BEFORE UPDATE ON mantenimientos
+FOR EACH ROW
+EXECUTE FUNCTION set_updated_at();
