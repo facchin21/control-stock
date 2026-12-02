@@ -11,6 +11,7 @@ const enlaces = [
   { href: "/reposicion", label: "Reposición" },
   { href: "/proyectos", label: "Proyectos" },
   { href: "/movimientos", label: "Movimientos" },
+  { href: "/compras", label: "Compras" },
   { href: "/exportar", label: "Exportar" },
 ];
 
