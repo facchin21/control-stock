@@ -67,7 +67,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   }
 
   await createSession(username);
-  redirect("/componentes");
+  redirect("/");
 }
 
 export async function logout() {

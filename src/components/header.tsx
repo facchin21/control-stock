@@ -13,7 +13,7 @@ export function Header() {
     <header className="sticky top-0 z-20 border-b border-line bg-bg/90 backdrop-blur print:hidden">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 sm:gap-x-4 sm:px-6">
         <Link
-          href="/componentes"
+          href="/"
           className="order-1 flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:gap-3 lg:flex-none"
         >
           <Marca className="h-11 w-11 shrink-0" />

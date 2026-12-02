@@ -11,8 +11,8 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
-  if (session && (isLogin || pathname === "/")) {
-    return NextResponse.redirect(new URL("/componentes", request.url));
+  if (session && isLogin) {
+    return NextResponse.redirect(new URL("/", request.url));
   }
 
   return NextResponse.next();
