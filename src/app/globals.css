@@ -1,26 +1,110 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --bg: #f3efe6;
+  --surface: #fffdf8;
+  --ink: #1c1916;
+  --muted: #6f675e;
+  --line: #e4dcd0;
+  --accent: #0d6b56;
+  --accent-strong: #0a5646;
+  --on-accent: #f3fff9;
+  --copper: #8a431c;
+  --copper-bg: #f8e6d8;
+  --ok: #0d6b56;
+  --ok-bg: #e5f5ef;
+  --danger: #8f2d2d;
+  --danger-bg: #fbeaea;
+  --danger-text: #8f2d2d;
+  --stone: #5c564e;
+  --stone-bg: #ece7df;
+  --shadow: 0 1px 2px rgb(28 25 22 / 0.05), 0 16px 40px rgb(28 25 22 / 0.06);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bg: #141210;
+    --surface: #211e1a;
+    --ink: #f4efe6;
+    --muted: #b7aea3;
+    --line: #3a342c;
+    --accent: #3dbe9a;
+    --accent-strong: #67d4b4;
+    --on-accent: #06281f;
+    --copper: #f0b07a;
+    --copper-bg: #3a2a1e;
+    --ok: #8ee0c6;
+    --ok-bg: #16352c;
+    --danger: #f0b4b4;
+    --danger-bg: #3a1e1e;
+    --danger-text: #f3c1c1;
+    --stone: #d2c8bb;
+    --stone-bg: #2c2824;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 16px 40px rgb(0 0 0 / 0.28);
   }
 }
 
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-on-accent: var(--on-accent);
+  --color-copper: var(--copper);
+  --color-copper-bg: var(--copper-bg);
+  --color-ok: var(--ok);
+  --color-ok-bg: var(--ok-bg);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-text: var(--danger-text);
+  --color-stone: var(--stone);
+  --color-stone-bg: var(--stone-bg);
+  --font-sans: var(--font-ibm-sans), "Segoe UI", sans-serif;
+  --font-mono: var(--font-ibm-mono), ui-monospace, monospace;
+  --shadow-card: var(--shadow);
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: 1rem;
+  z-index: 50;
+  transform: translateY(-150%);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0.5rem 1rem;
+  box-shadow: var(--shadow);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+dialog.componente-dialog {
+  margin: auto;
+  width: min(100% - 2rem, 28rem);
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 1.25rem;
+  box-shadow: var(--shadow);
+}
+
+dialog.componente-dialog::backdrop {
+  background: rgb(20 16 12 / 0.48);
 }

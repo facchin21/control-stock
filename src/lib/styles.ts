@@ -1,0 +1,20 @@
+const focus =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
+
+export const primaryButtonClass = `inline-flex h-11 items-center justify-center rounded-full bg-accent px-4 text-sm font-medium text-on-accent transition-colors hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-60 ${focus}`;
+
+export const secondaryButtonClass = `inline-flex h-11 items-center justify-center rounded-full border border-line bg-surface px-4 text-sm font-medium text-ink transition-colors hover:bg-line/50 ${focus}`;
+
+export const dangerButtonClass =
+  "inline-flex h-11 items-center justify-center rounded-full bg-[#8f2d2d] px-4 text-sm font-medium text-white transition-colors hover:bg-[#742424] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8f2d2d] focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:cursor-not-allowed disabled:opacity-60";
+
+export const quietDangerClass = `inline-flex h-10 items-center justify-center rounded-full px-3 text-sm font-medium text-danger-text transition-colors hover:bg-danger-bg ${focus}`;
+
+export const quietButtonClass = `inline-flex h-10 items-center justify-center rounded-full px-3 text-sm font-medium text-ink transition-colors hover:bg-line/60 ${focus}`;
+
+const controlClass =
+  "w-full rounded-xl border border-line bg-bg px-3 text-base text-ink outline-none transition-shadow placeholder:text-muted/80 focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60";
+
+export const fieldClass = `${controlClass} h-11`;
+export const textareaClass = `${controlClass} min-h-28 py-2`;
+export const panelClass = "rounded-3xl border border-line bg-surface p-4 shadow-card sm:p-6";
