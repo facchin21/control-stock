@@ -1,9 +1,10 @@
 import { config } from "dotenv";
 import { sql } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/postgres-js";
+import { drizzle } from "drizzle-orm/node-postgres";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import postgres from "postgres";
+import { Pool } from "pg";
+import { directDatabaseUrl } from "../src/db/direct-url";
 import { buildSeedPlan, parseInventario } from "../src/db/inventario";
 import * as schema from "../src/db/schema";
 
@@ -11,14 +12,12 @@ config({ path: ".env" });
 config({ path: ".env.local", override: true });
 
 async function main() {
-  const url = process.env.DATABASE_URL;
-  if (!url) throw new Error("Falta DATABASE_URL.");
+  const pool = new Pool({ connectionString: directDatabaseUrl(), max: 1 });
+  const db = drizzle(pool, { schema });
 
   const force = process.argv.includes("--force");
   const raw = JSON.parse(readFileSync(resolve(process.cwd(), "data/inventario.json"), "utf8")) as unknown;
   const plan = buildSeedPlan(parseInventario(raw));
-  const client = postgres(url, { max: 1, prepare: false });
-  const db = drizzle(client, { schema });
 
   try {
     const [componentesCount] = await db
@@ -60,7 +59,7 @@ async function main() {
       `Semilla lista: ${plan.componentes.length} componentes (${pendientes} pendientes, ${descartados} descartados), sin proyectos ni asignaciones.`,
     );
   } finally {
-    await client.end({ timeout: 5 });
+    await pool.end();
   }
 }
 

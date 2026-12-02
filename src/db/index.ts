@@ -1,9 +1,10 @@
 import "server-only";
-import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
-import postgres from "postgres";
+import { attachDatabasePool } from "@vercel/functions";
+import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
+import { Pool } from "pg";
 import * as schema from "@/db/schema";
 
-type Database = PostgresJsDatabase<typeof schema>;
+type Database = NodePgDatabase<typeof schema>;
 
 const globalForDb = globalThis as unknown as { tallerDb?: Database };
 
@@ -15,8 +16,39 @@ export function getDb(): Database {
     throw new Error("Falta DATABASE_URL.");
   }
 
-  const client = postgres(url, { max: 1, prepare: false });
-  const db = drizzle(client, { schema });
+  warnIfDirectNeonUrl(url);
+
+  const pool = new Pool({
+    connectionString: url,
+    // Una sola conexión por instancia. Fluid Compute reutiliza la instancia
+    // y hay un solo usuario: más conexiones solo acercan el límite de Neon.
+    max: 1,
+    // Suelta el socket a los pocos segundos. Una conexión abierta mantiene
+    // el compute de Neon despierto y, si Vercel congela la instancia, el
+    // socket queda viejo. attachDatabasePool espera este idle para cerrarlo
+    // antes de suspender la función.
+    idleTimeoutMillis: 5_000,
+    connectionTimeoutMillis: 15_000,
+    allowExitOnIdle: true,
+    application_name: "control-stock",
+  });
+  attachDatabasePool(pool);
+
+  const db = drizzle(pool, { schema });
   globalForDb.tallerDb = db;
   return db;
+}
+
+function warnIfDirectNeonUrl(url: string) {
+  if (process.env.NODE_ENV !== "production") return;
+  try {
+    const host = new URL(url).hostname;
+    if (host.endsWith(".neon.tech") && !host.includes("-pooler")) {
+      console.warn(
+        "DATABASE_URL apunta al endpoint directo de Neon. En Vercel usá la URL pooled (el host incluye -pooler) para no agotar las conexiones del plan gratis.",
+      );
+    }
+  } catch {
+    // La URL mal formada falla al conectar; no hace falta otro aviso.
+  }
 }

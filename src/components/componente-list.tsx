@@ -3,12 +3,16 @@ import { DeleteComponenteButton } from "@/components/delete-componente-button";
 import { EstadoBadge } from "@/components/estado-badge";
 import { FiltrosForm } from "@/components/filtros-form";
 import { enlaceSeguro, formatArs, formatCantidad, textoListado } from "@/lib/format";
-import { quietButtonClass } from "@/lib/styles";
+import { listHref } from "@/lib/search";
+import { quietButtonClass, secondaryButtonClass } from "@/lib/styles";
 import type { ComponenteListItem } from "@/server/componentes";
 
 export function ComponenteList({
   items,
   total,
+  matched,
+  page,
+  pageSize,
   categorias,
   q,
   categoria,
@@ -17,6 +21,9 @@ export function ComponenteList({
 }: {
   items: ComponenteListItem[];
   total: number;
+  matched: number;
+  page: number;
+  pageSize: number;
   categorias: string[];
   q: string;
   categoria: string;
@@ -24,6 +31,8 @@ export function ComponenteList({
   aviso: string | null;
 }) {
   const filtered = Boolean(q || categoria || estado);
+  const pageCount = Math.max(1, Math.ceil(matched / pageSize));
+  const filters = { q, categoria, estado };
 
   return (
     <div className="space-y-4">
@@ -33,7 +42,16 @@ export function ComponenteList({
         </p>
       ) : null}
       <FiltrosForm q={q} categoria={categoria} estado={estado} categorias={categorias} />
-      <p className="text-sm text-muted">{textoListado(items.length, total, filtered)}</p>
+      <p className="text-sm text-muted">
+        {textoListado({
+          shown: items.length,
+          total,
+          matched,
+          filtered,
+          page,
+          pageSize,
+        })}
+      </p>
       {items.length === 0 ? (
         <EmptyState filtered={filtered} total={total} />
       ) : (
@@ -92,6 +110,31 @@ export function ComponenteList({
           </div>
         </>
       )}
+      {matched > pageSize ? (
+        <nav aria-label="Páginas del listado" className="flex items-center justify-between gap-3">
+          {page > 1 ? (
+            <Link href={listHref({ ...filters, page: page - 1 })} className={secondaryButtonClass}>
+              Anterior
+            </Link>
+          ) : (
+            <span className={`${secondaryButtonClass} pointer-events-none opacity-40`} aria-disabled="true">
+              Anterior
+            </span>
+          )}
+          <p className="text-sm text-muted">
+            Página {formatCantidad(page)} de {formatCantidad(pageCount)}
+          </p>
+          {page < pageCount ? (
+            <Link href={listHref({ ...filters, page: page + 1 })} className={secondaryButtonClass}>
+              Siguiente
+            </Link>
+          ) : (
+            <span className={`${secondaryButtonClass} pointer-events-none opacity-40`} aria-disabled="true">
+              Siguiente
+            </span>
+          )}
+        </nav>
+      ) : null}
     </div>
   );
 }

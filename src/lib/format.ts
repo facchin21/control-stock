@@ -28,10 +28,27 @@ export function enlaceSeguro(url: string | null): string | null {
   return /^https?:\/\//i.test(url) ? url : null;
 }
 
-export function textoListado(shown: number, total: number, filtered: boolean): string {
-  if (!filtered) {
-    return shown === 1 ? "1 componente" : `${formatCantidad(shown)} componentes`;
-  }
+export function textoListado(input: {
+  shown: number;
+  total: number;
+  matched: number;
+  filtered: boolean;
+  page: number;
+  pageSize: number;
+}): string {
+  const { shown, total, matched, filtered, page, pageSize } = input;
   const totalLabel = total === 1 ? "1 componente" : `${formatCantidad(total)} componentes`;
-  return `${formatCantidad(shown)} de ${totalLabel}`;
+
+  if (matched > pageSize && shown > 0) {
+    const from = (page - 1) * pageSize + 1;
+    const to = from + shown - 1;
+    const range = `${formatCantidad(from)}–${formatCantidad(to)}`;
+    if (!filtered) return `Mostrando ${range} de ${formatCantidad(matched)} componentes`;
+    return `Mostrando ${range} de ${formatCantidad(matched)} coincidencias`;
+  }
+
+  if (!filtered) {
+    return matched === 1 ? "1 componente" : `${formatCantidad(matched)} componentes`;
+  }
+  return `${formatCantidad(matched)} de ${totalLabel}`;
 }
