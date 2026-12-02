@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import { colorAlmacen } from "@/lib/almacenes";
 import { formatCantidad } from "@/lib/format";
-import { primaryButtonClass, quietButtonClass } from "@/lib/styles";
+import { primaryButtonClass, quietButtonClass, secondaryButtonClass } from "@/lib/styles";
 import { resumenAlmacenes } from "@/server/almacenes";
 
 export const metadata = {
@@ -18,9 +18,14 @@ export default function AlmacenesPage() {
         title="Almacenes"
         description="Tuppers, cajas y cajones. Cada uno tiene un número, y cada compartimento dice qué hay adentro."
         action={
-          <Link href="/almacenes/nuevo" className={primaryButtonClass}>
-            Nuevo almacén
-          </Link>
+          <>
+            <Link href="/etiquetas?tipo=almacenes" className={secondaryButtonClass}>
+              Etiquetas
+            </Link>
+            <Link href="/almacenes/nuevo" className={primaryButtonClass}>
+              Nuevo almacén
+            </Link>
+          </>
         }
       />
       <Suspense fallback={<Cargando />}>

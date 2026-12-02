@@ -5,7 +5,7 @@ import { ListFallback } from "@/components/fallbacks";
 import { PageHeader } from "@/components/page-header";
 import { mergeCategorias } from "@/lib/categorias";
 import { firstParam, listHref, pageNumber } from "@/lib/search";
-import { primaryButtonClass } from "@/lib/styles";
+import { primaryButtonClass, secondaryButtonClass } from "@/lib/styles";
 import { listAlmacenesBreve } from "@/server/almacenes";
 import { listComponentes } from "@/server/componentes";
 
@@ -31,9 +31,14 @@ export default function ComponentesPage({ searchParams }: { searchParams: Promis
         title="Componentes"
         description="Lo que está en el banco, lo que falta comprar y lo que se descartó."
         action={
-          <Link href="/componentes/nuevo" className={primaryButtonClass}>
-            Nuevo componente
-          </Link>
+          <>
+            <Link href="/etiquetas?tipo=componentes" className={secondaryButtonClass}>
+              Etiquetas
+            </Link>
+            <Link href="/componentes/nuevo" className={primaryButtonClass}>
+              Nuevo componente
+            </Link>
+          </>
         }
       />
       <Suspense fallback={<ListFallback />}>

@@ -99,6 +99,9 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
             </Link>
             <div className={stackActionsClass}>
               <DeleteComponenteButton id={row.id} nombre={row.nombre} />
+              <Link href={`/componentes/${row.id}/etiqueta`} className={secondaryButtonClass}>
+                Etiqueta
+              </Link>
               <Link href={`/componentes/${row.id}/editar`} className={primaryButtonClass}>
                 Editar
               </Link>

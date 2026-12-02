@@ -32,8 +32,13 @@ export function Header() {
             <NavConAviso />
           </Suspense>
         </div>
-        <div className="order-4 w-full min-w-0">
-          <BusquedaCodigo />
+        <div className="order-4 flex w-full min-w-0 items-center gap-2">
+          <Link href="/escanear" className={`${secondaryButtonClass} shrink-0`}>
+            Escanear
+          </Link>
+          <div className="min-w-0 flex-1">
+            <BusquedaCodigo />
+          </div>
         </div>
       </div>
     </header>
