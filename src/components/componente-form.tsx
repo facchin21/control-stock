@@ -1,0 +1,230 @@
+"use client";
+
+import { useActionState, useState, type ChangeEvent, type ReactNode } from "react";
+import Link from "next/link";
+import { ESTADO_LABEL, ESTADOS_COMPONENTE } from "@/lib/estados";
+import { fieldClass, panelClass, primaryButtonClass, secondaryButtonClass, textareaClass } from "@/lib/styles";
+import { saveComponente, type FormState } from "@/server/actions";
+import type { ComponenteFormValues } from "@/lib/validators";
+
+const initialState: FormState = {};
+
+export function ComponenteForm({
+  initial,
+  categorias,
+  submitLabel,
+  cancelHref,
+}: {
+  initial: ComponenteFormValues & { id?: string };
+  categorias: string[];
+  submitLabel: string;
+  cancelHref: string;
+}) {
+  const [state, formAction, pending] = useActionState(saveComponente, initialState);
+  const [values, setValues] = useState(initial);
+  const errors = state.fieldErrors ?? {};
+
+  function update(field: keyof ComponenteFormValues) {
+    return (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+      const next = event.target.value;
+      setValues((current) => ({ ...current, [field]: next }));
+    };
+  }
+
+  return (
+    <form action={formAction} className={`${panelClass} space-y-5`} noValidate>
+      {initial.id ? <input type="hidden" name="id" value={initial.id} /> : null}
+      {state.formError ? (
+        <p role="alert" className="rounded-2xl bg-danger-bg px-3 py-2 text-sm text-danger-text">
+          {state.formError}
+        </p>
+      ) : null}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field id="nombre" label="Nombre" error={errors.nombre} className="sm:col-span-2">
+          <input
+            id="nombre"
+            name="nombre"
+            type="text"
+            value={values.nombre}
+            onChange={update("nombre")}
+            maxLength={200}
+            required
+            autoFocus={!initial.id}
+            aria-invalid={Boolean(errors.nombre)}
+            aria-describedby={errors.nombre ? "nombre-error" : undefined}
+            className={fieldClass}
+          />
+        </Field>
+        <Field id="categoria" label="Categoría" error={errors.categoria} hint="En minúsculas. Podés elegir una existente o escribir otra.">
+          <input
+            id="categoria"
+            name="categoria"
+            type="text"
+            list="categorias"
+            value={values.categoria}
+            onChange={update("categoria")}
+            maxLength={80}
+            required
+            aria-invalid={Boolean(errors.categoria)}
+            aria-describedby={describedBy("categoria", true, errors.categoria)}
+            className={fieldClass}
+          />
+          <datalist id="categorias">
+            {categorias.map((categoria) => (
+              <option key={categoria} value={categoria} />
+            ))}
+          </datalist>
+        </Field>
+        <Field id="estado" label="Estado" error={errors.estado}>
+          <select
+            id="estado"
+            name="estado"
+            value={values.estado}
+            onChange={update("estado")}
+            aria-invalid={Boolean(errors.estado)}
+            aria-describedby={errors.estado ? "estado-error" : undefined}
+            className={fieldClass}
+          >
+            {ESTADOS_COMPONENTE.map((estado) => (
+              <option key={estado} value={estado}>
+                {ESTADO_LABEL[estado]}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field id="cantidad" label="Cantidad" error={errors.cantidad}>
+          <input
+            id="cantidad"
+            name="cantidad"
+            type="text"
+            inputMode="numeric"
+            value={values.cantidad}
+            onChange={update("cantidad")}
+            aria-invalid={Boolean(errors.cantidad)}
+            aria-describedby={errors.cantidad ? "cantidad-error" : undefined}
+            className={`${fieldClass} font-mono`}
+          />
+        </Field>
+        <Field
+          id="stockMinimo"
+          label="Stock mínimo"
+          error={errors.stockMinimo}
+          hint="El aviso de stock bajo llega en un próximo paso. Ahora solo se guarda."
+        >
+          <input
+            id="stockMinimo"
+            name="stockMinimo"
+            type="text"
+            inputMode="numeric"
+            value={values.stockMinimo}
+            onChange={update("stockMinimo")}
+            aria-invalid={Boolean(errors.stockMinimo)}
+            aria-describedby={describedBy("stockMinimo", true, errors.stockMinimo)}
+            className={`${fieldClass} font-mono`}
+          />
+        </Field>
+        <Field id="precioUnitarioArs" label="Precio unitario (ARS)" error={errors.precioUnitarioArs}>
+          <input
+            id="precioUnitarioArs"
+            name="precioUnitarioArs"
+            type="text"
+            inputMode="decimal"
+            value={values.precioUnitarioArs}
+            onChange={update("precioUnitarioArs")}
+            placeholder="0,00"
+            aria-invalid={Boolean(errors.precioUnitarioArs)}
+            aria-describedby={errors.precioUnitarioArs ? "precioUnitarioArs-error" : undefined}
+            className={`${fieldClass} font-mono`}
+          />
+        </Field>
+        <Field id="vendedor" label="Vendedor" error={errors.vendedor}>
+          <input
+            id="vendedor"
+            name="vendedor"
+            type="text"
+            value={values.vendedor}
+            onChange={update("vendedor")}
+            maxLength={200}
+            aria-invalid={Boolean(errors.vendedor)}
+            aria-describedby={errors.vendedor ? "vendedor-error" : undefined}
+            className={fieldClass}
+          />
+        </Field>
+        <Field id="url" label="Enlace" error={errors.url} className="sm:col-span-2">
+          <input
+            id="url"
+            name="url"
+            type="url"
+            inputMode="url"
+            value={values.url}
+            onChange={update("url")}
+            placeholder="https://"
+            aria-invalid={Boolean(errors.url)}
+            aria-describedby={errors.url ? "url-error" : undefined}
+            className={fieldClass}
+          />
+        </Field>
+        <Field id="descripcion" label="Descripción" error={errors.descripcion} className="sm:col-span-2">
+          <textarea
+            id="descripcion"
+            name="descripcion"
+            value={values.descripcion}
+            onChange={update("descripcion")}
+            maxLength={2000}
+            aria-invalid={Boolean(errors.descripcion)}
+            aria-describedby={errors.descripcion ? "descripcion-error" : undefined}
+            className={textareaClass}
+          />
+        </Field>
+      </div>
+      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <Link href={cancelHref} className={secondaryButtonClass}>
+          Cancelar
+        </Link>
+        <button type="submit" className={primaryButtonClass} disabled={pending}>
+          {pending ? "Guardando…" : submitLabel}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function Field({
+  id,
+  label,
+  error,
+  hint,
+  className,
+  children,
+}: {
+  id: string;
+  label: string;
+  error?: string;
+  hint?: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className={`space-y-1.5 ${className ?? ""}`}>
+      <label htmlFor={id} className="block text-sm font-medium">
+        {label}
+      </label>
+      {children}
+      {hint ? (
+        <p id={`${id}-hint`} className="text-xs leading-5 text-muted">
+          {hint}
+        </p>
+      ) : null}
+      {error ? (
+        <p id={`${id}-error`} className="text-sm text-danger-text">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function describedBy(id: string, hint: boolean, error?: string) {
+  const ids = [hint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean);
+  return ids.length > 0 ? ids.join(" ") : undefined;
+}

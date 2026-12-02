@@ -1,0 +1,338 @@
+{
+  "fuente": "Transcript del bot Buscador De Precios (050ea2d2-1f25-43e0-a710-7c41b795146f)",
+  "carrito_url": "https://www.mercadolibre.com.ar/gz/cart",
+  "fecha_estado_final": "2026-12-01 21:12 America/Buenos_Aires",
+  "compra_realizada": false,
+  "notas": "Ningún ítem de electrónica figura como comprado: no hay order cards ni reportes de compra. El estado final es el carrito de Mercado Libre Argentina a las 21:12 (hora de Argentina) del 1 dic 2026, después de sacar el estaño Eximetal. Total del carrito tildado: $301.746,20 ARS (productos con descuento $288.756,20 + envío SGK $12.990). Productos tildados: 31 unidades / 29 líneas. Se incluyen además 3 ítems que estuvieron en el carrito y se sacaron (estado descartado): DRV8825, estaño Eximetal y botones 6x6 de WIRED. No se incluyen ítems de hogar destildados que quedaron en el mismo carrito (soporte Ulanzi, zapatilla USB, porta rollo, caño de cortina, aplique Gioluce, bowl, cucharitas, ni el soporte de notebook de compras anteriores). Tampoco se incluye un carrito de Amazon (Troko + auriculares, US$226,99) que se revisó y no se compró. URLs vacías: el transcript no registró el link de esa publicación concreta.",
+  "totales_carrito_tildado_ars": {
+    "productos_antes_descuento": 318861.16,
+    "descuento_productos": 30104.96,
+    "productos_con_descuento": 288756.2,
+    "envio_synergeek": 12990.0,
+    "total": 301746.2,
+    "unidades_tildadas": 31,
+    "lineas_tildadas": 29
+  },
+  "items": [
+    {
+      "nombre": "Placa de desarrollo ESP32-S3 N16R8 2 USB-C",
+      "categoria": "microcontrolador",
+      "cantidad": 1,
+      "precio_unitario_ars": 23229.0,
+      "vendedor": "CANDY-HO",
+      "url": "https://www.mercadolibre.com.ar/placa-de-desarrollo-esp32-s3-n16r8-devkitc-1-wroom-1-wifi/p/MLA2069410538",
+      "estado": "en carrito",
+      "proyecto": "Troko"
+    },
+    {
+      "nombre": "Placa de desarrollo ESP32-S3 DevKitC-1 N16R8",
+      "categoria": "microcontrolador",
+      "cantidad": 1,
+      "precio_unitario_ars": 23990.0,
+      "vendedor": "Full",
+      "url": "https://www.mercadolibre.com.ar/placa-desarrollo-esp32-s3-devkitc1-n16r8-wifi-bluetooth-16mb/p/MLA2069410538",
+      "estado": "en carrito",
+      "proyecto": "Troko (segunda unidad / repuesto)"
+    },
+    {
+      "nombre": "Display HD color TFT 1.3\" 240x240 ST7789 (Nodo / Nodotech)",
+      "categoria": "display",
+      "cantidad": 2,
+      "precio_unitario_ars": 12663.93,
+      "vendedor": "OCHOAPREMA20220605124309 (Nodotech)",
+      "url": "https://www.mercadolibre.com.ar/display-hd-color-tft-13-240x240-st7789-arduino-nodo/up/MLAU330467879",
+      "estado": "en carrito",
+      "proyecto": "Troko"
+    },
+    {
+      "nombre": "Módulo INMP441 micrófono digital I2S",
+      "categoria": "sensor",
+      "cantidad": 2,
+      "precio_unitario_ars": 8998.0,
+      "vendedor": "SYNERGEEK (SGK Digital)",
+      "url": "https://www.mercadolibre.com.ar/modulo-inmp441-microfono-omnidireccional-i2s-24-bits-para-es/p/MLA2079054086",
+      "estado": "en carrito",
+      "proyecto": "Troko"
+    },
+    {
+      "nombre": "Módulo MAX98357 amplificador de audio digital I2S 3 W",
+      "categoria": "actuador",
+      "cantidad": 1,
+      "precio_unitario_ars": 9298.14,
+      "vendedor": "Full",
+      "url": "https://www.mercadolibre.com.ar/modulo-amplificador-audio-i2s-max98357-3w-arduino/p/MLA2054404263",
+      "estado": "en carrito",
+      "proyecto": "Troko"
+    },
+    {
+      "nombre": "Parlante mini speaker 4 Ω 3 W 40 mm",
+      "categoria": "actuador",
+      "cantidad": 1,
+      "precio_unitario_ars": 11399.0,
+      "vendedor": "WEB3ARG SRL",
+      "url": "https://www.mercadolibre.com.ar/parlante-mini-speaker-4ohm-3w-altavoz-audio-arduino-diy-40mm/up/MLAU3326150960",
+      "estado": "en carrito",
+      "proyecto": "Troko"
+    },
+    {
+      "nombre": "Pack 40 cables Dupont hembra-hembra 20 cm",
+      "categoria": "pasivo",
+      "cantidad": 1,
+      "precio_unitario_ars": 4840.3,
+      "vendedor": "ELECNEO (Full)",
+      "url": "https://www.mercadolibre.com.ar/pack-40-cables-20cm-protoboard-hembra-hembra/up/MLAU278921684",
+      "estado": "en carrito",
+      "proyecto": "Troko"
+    },
+    {
+      "nombre": "Pack 40 cables Dupont macho-macho 20 cm",
+      "categoria": "pasivo",
+      "cantidad": 1,
+      "precio_unitario_ars": 5219.0,
+      "vendedor": "INFORMATICA SAN ISIDRO (Full)",
+      "url": "https://www.mercadolibre.com.ar/pack-40-cables-macho-macho-20cm-dupont-protoboard-arduino/up/MLAU285379308",
+      "estado": "en carrito",
+      "proyecto": "Troko / protoboard"
+    },
+    {
+      "nombre": "Cables Dupont macho-hembra 40 x 20 cm",
+      "categoria": "pasivo",
+      "cantidad": 1,
+      "precio_unitario_ars": 4899.0,
+      "vendedor": "Starware (Full)",
+      "url": "https://www.mercadolibre.com.ar/cable-dupont-macho-hembra-40x-20cm-arduino/up/MLAU214286555",
+      "estado": "en carrito",
+      "proyecto": "Troko / protoboard"
+    },
+    {
+      "nombre": "2 x protoboard breadboard 830 puntos",
+      "categoria": "herramienta",
+      "cantidad": 1,
+      "precio_unitario_ars": 7065.0,
+      "vendedor": "CANDY-HO",
+      "url": "https://www.mercadolibre.com.ar/2-x-protoboard-breadboard-830-puntos-experimentador/p/MLA2114081537",
+      "estado": "en carrito",
+      "proyecto": "Troko / prototipado"
+    },
+    {
+      "nombre": "Pack de 600 resistencias metal film 1/4 W (30 valores)",
+      "categoria": "pasivo",
+      "cantidad": 1,
+      "precio_unitario_ars": 14990.0,
+      "vendedor": "INFORMATICA SAN ISIDRO",
+      "url": "https://www.mercadolibre.com.ar/pack-de-600-resistencias-metal-film-14w-1-por-30-valores/up/MLAU359321043",
+      "estado": "en carrito",
+      "proyecto": "Termómetro DS18B20 / divisor HC-SR04"
+    },
+    {
+      "nombre": "Push button tact switch 6×6 5,1 mm pack x10",
+      "categoria": "pasivo",
+      "cantidad": 1,
+      "precio_unitario_ars": 3999.0,
+      "vendedor": "WIRED COMPONENTES",
+      "url": "https://www.mercadolibre.com.ar/push-button-tact-switch-4-patas-6x6-51mm-pack-x10/up/MLAU3040408944",
+      "estado": "descartado",
+      "proyecto": "Troko"
+    },
+    {
+      "nombre": "Kit RFID llavero, tarjeta y lector MF RC522 13,56 MHz",
+      "categoria": "modulo",
+      "cantidad": 1,
+      "precio_unitario_ars": 5999.0,
+      "vendedor": "WEB3ARG SRL",
+      "url": "",
+      "estado": "en carrito",
+      "proyecto": "Cerradura con tarjeta (posible)"
+    },
+    {
+      "nombre": "Módulo lector de tarjetas SD compatible Arduino",
+      "categoria": "modulo",
+      "cantidad": 1,
+      "precio_unitario_ars": 3499.0,
+      "vendedor": "WEB3ARG SRL",
+      "url": "",
+      "estado": "en carrito",
+      "proyecto": "Termómetro / registro de mediciones (posible)"
+    },
+    {
+      "nombre": "Sensor de movimiento PIR HC-SR501",
+      "categoria": "sensor",
+      "cantidad": 1,
+      "precio_unitario_ars": 3950.0,
+      "vendedor": "ICUTECH",
+      "url": "",
+      "estado": "en carrito",
+      "proyecto": "Alarma de movimiento (posible)"
+    },
+    {
+      "nombre": "Sensor de temperatura DS18B20 cable sumergible 1 m",
+      "categoria": "sensor",
+      "cantidad": 1,
+      "precio_unitario_ars": 7500.0,
+      "vendedor": "ICUTECH",
+      "url": "",
+      "estado": "en carrito",
+      "proyecto": "Termómetro (posible)"
+    },
+    {
+      "nombre": "Sensor ultrasónico HC-SR04",
+      "categoria": "sensor",
+      "cantidad": 1,
+      "precio_unitario_ars": 4500.0,
+      "vendedor": "ICUTECH",
+      "url": "",
+      "estado": "en carrito",
+      "proyecto": "Radar (posible)"
+    },
+    {
+      "nombre": "Micro servo 9g SG90 TowerPro",
+      "categoria": "actuador",
+      "cantidad": 1,
+      "precio_unitario_ars": 4750.0,
+      "vendedor": "ICUTECH",
+      "url": "",
+      "estado": "en carrito",
+      "proyecto": "Cerradura con tarjeta / radar (posible)"
+    },
+    {
+      "nombre": "Stepper driver motor paso a paso DRV8825",
+      "categoria": "actuador",
+      "cantidad": 1,
+      "precio_unitario_ars": 5800.0,
+      "vendedor": "ICUTECH",
+      "url": "",
+      "estado": "descartado",
+      "proyecto": ""
+    },
+    {
+      "nombre": "Kit soldador eléctrico 60 W regulador manual + desoldador Spaniard (azul)",
+      "categoria": "herramienta",
+      "cantidad": 1,
+      "precio_unitario_ars": 18399.0,
+      "vendedor": "SPANIARD_ARGENTINA",
+      "url": "",
+      "estado": "en carrito",
+      "proyecto": "Soldadura / banco de trabajo"
+    },
+    {
+      "nombre": "Punta cerámica repuesto soldador 40 W Proskit",
+      "categoria": "herramienta",
+      "cantidad": 1,
+      "precio_unitario_ars": 4499.0,
+      "vendedor": "INFORMATICA SAN ISIDRO",
+      "url": "",
+      "estado": "en carrito",
+      "proyecto": "Soldadura / banco de trabajo"
+    },
+    {
+      "nombre": "Estaño 0,8 mm 60/40 100 g rollo Harden",
+      "categoria": "consumible",
+      "cantidad": 1,
+      "precio_unitario_ars": 18399.08,
+      "vendedor": "Full",
+      "url": "https://www.mercadolibre.com.ar/estano-08mm-6040-100-gramos-rollo-soldadura-harden/up/MLAU242748415",
+      "estado": "en carrito",
+      "proyecto": "Soldadura / banco de trabajo"
+    },
+    {
+      "nombre": "Estaño Eximetal 0,8 mm 60/40 por 3 m",
+      "categoria": "consumible",
+      "cantidad": 1,
+      "precio_unitario_ars": 4975.0,
+      "vendedor": "Full",
+      "url": "https://www.mercadolibre.com.ar/estano-eximetal-por-3mts08mm-6040-para-soldadura-electrica/up/MLAU122498019",
+      "estado": "descartado",
+      "proyecto": "Soldadura / banco de trabajo"
+    },
+    {
+      "nombre": "Flux pasta para soldadura Yaxun YX-20",
+      "categoria": "consumible",
+      "cantidad": 1,
+      "precio_unitario_ars": 5085.0,
+      "vendedor": "Full",
+      "url": "https://www.mercadolibre.com.ar/flux-pasta-para-soldadura-yaxun-yx-20/up/MLAU241433487",
+      "estado": "en carrito",
+      "proyecto": "Soldadura / banco de trabajo"
+    },
+    {
+      "nombre": "Malla desoldante JTX FS-15 2 mm x 1,5 m",
+      "categoria": "consumible",
+      "cantidad": 1,
+      "precio_unitario_ars": 5982.0,
+      "vendedor": "Full",
+      "url": "https://www.mercadolibre.com.ar/malla-desoldante-jtx-fs-15-2-mm-x-15-m/p/MLA65356891",
+      "estado": "en carrito",
+      "proyecto": "Soldadura / banco de trabajo"
+    },
+    {
+      "nombre": "Lupa con soporte y 2 pinzas para soldadura",
+      "categoria": "herramienta",
+      "cantidad": 1,
+      "precio_unitario_ars": 16325.6,
+      "vendedor": "Full",
+      "url": "https://www.mercadolibre.com.ar/lupa-con-soporte-2-pinzas-p-soldadura-electronica-plaqueta/p/MLA23905995",
+      "estado": "en carrito",
+      "proyecto": "Soldadura / banco de trabajo"
+    },
+    {
+      "nombre": "Mini alicate de corte diagonal Ingco 115 mm",
+      "categoria": "herramienta",
+      "cantidad": 1,
+      "precio_unitario_ars": 7990.0,
+      "vendedor": "Full",
+      "url": "https://www.mercadolibre.com.ar/mini-alicate-corte-diagonal-45-115mm-ingco-profesional/up/MLAU3824772220",
+      "estado": "en carrito",
+      "proyecto": "Soldadura / banco de trabajo"
+    },
+    {
+      "nombre": "Pelacables automático Uniproveedores",
+      "categoria": "herramienta",
+      "cantidad": 1,
+      "precio_unitario_ars": 11337.22,
+      "vendedor": "Full",
+      "url": "https://www.mercadolibre.com.ar/pelacables-automatico-uniproveedores-autoajustable-rojo-gris/p/MLA37755145",
+      "estado": "en carrito",
+      "proyecto": "Soldadura / banco de trabajo"
+    },
+    {
+      "nombre": "Cargador de pared USB 5 V 2 A T-GO",
+      "categoria": "alimentacion",
+      "cantidad": 1,
+      "precio_unitario_ars": 7989.0,
+      "vendedor": "Full",
+      "url": "https://www.mercadolibre.com.ar/cargador-de-pared-usb-5v-2a-t-go-euad-052000-universal-100-240v-x-unidad/p/MLA79198124",
+      "estado": "en carrito",
+      "proyecto": "Banco de trabajo"
+    },
+    {
+      "nombre": "Cinta aisladora PVC negra 10 m SICA",
+      "categoria": "consumible",
+      "cantidad": 1,
+      "precio_unitario_ars": 2599.0,
+      "vendedor": "Full",
+      "url": "https://www.mercadolibre.com.ar/cinta-aisladora-pvc-negra-rollo-x-10-metros-sica/p/MLA27587779",
+      "estado": "en carrito",
+      "proyecto": "Banco de trabajo"
+    },
+    {
+      "nombre": "Precintos negros nylon 150 x 2,5 mm bolsa 100 u Harden",
+      "categoria": "consumible",
+      "cantidad": 1,
+      "precio_unitario_ars": 3300.0,
+      "vendedor": "Full",
+      "url": "https://www.mercadolibre.com.ar/precintos-negros-nylon-150x25mm-bolsa-100u-harden-color-negro/p/MLA40746697",
+      "estado": "en carrito",
+      "proyecto": "Banco de trabajo"
+    },
+    {
+      "nombre": "Caja organizadora plástica 24 divisiones 26x21 cm",
+      "categoria": "herramienta",
+      "cantidad": 1,
+      "precio_unitario_ars": 8400.0,
+      "vendedor": "Full",
+      "url": "https://www.mercadolibre.com.ar/caja-organizador-plastica-24-divisiones-grande-26x21x35cm/up/MLAU3238355545",
+      "estado": "en carrito",
+      "proyecto": "Organización de componentes"
+    }
+  ]
+}

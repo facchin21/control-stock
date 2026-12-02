@@ -1,0 +1,65 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { safeEqual } from "./safe-equal";
+import { parseComponenteForm } from "./validators";
+
+function form(fields: Record<string, string>) {
+  const data = new FormData();
+  for (const [key, value] of Object.entries(fields)) data.set(key, value);
+  return data;
+}
+
+const valid = {
+  nombre: "ESP32",
+  categoria: "Microcontrolador",
+  descripcion: "",
+  cantidad: "2",
+  stockMinimo: "1",
+  precioUnitarioArs: "1234,5",
+  vendedor: "CANDY-HO",
+  url: "https://www.mercadolibre.com.ar/ejemplo",
+  estado: "en_stock",
+};
+
+test("acepta un componente válido y normaliza categoría y precio", () => {
+  const parsed = parseComponenteForm(form(valid));
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  assert.equal(parsed.data.categoria, "microcontrolador");
+  assert.equal(parsed.data.precioUnitarioArs, "1234.50");
+  assert.equal(parsed.data.cantidad, 2);
+  assert.equal(parsed.data.descripcion, null);
+});
+
+test("rechaza precio, enlace y cantidad inválidos", () => {
+  const parsed = parseComponenteForm(
+    form({
+      ...valid,
+      nombre: " ",
+      cantidad: "1.5",
+      precioUnitarioArs: "12.345,67",
+      url: "javascript:alert(1)",
+      estado: "otro",
+    }),
+  );
+  assert.equal(parsed.ok, false);
+  if (parsed.ok) return;
+  assert.match(parsed.fieldErrors.nombre ?? "", /obligatorio/);
+  assert.match(parsed.fieldErrors.cantidad ?? "", /entero/);
+  assert.match(parsed.fieldErrors.precioUnitarioArs ?? "", /separador/);
+  assert.match(parsed.fieldErrors.url ?? "", /http/);
+  assert.match(parsed.fieldErrors.estado ?? "", /estado/);
+});
+
+test("el precio vacío se guarda como nulo", () => {
+  const parsed = parseComponenteForm(form({ ...valid, precioUnitarioArs: "" }));
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  assert.equal(parsed.data.precioUnitarioArs, null);
+});
+
+test("la comparación de credenciales no depende del largo", () => {
+  assert.equal(safeEqual("fermin", "fermin"), true);
+  assert.equal(safeEqual("fermin", "Fermín"), false);
+  assert.equal(safeEqual("a", "aa"), false);
+});

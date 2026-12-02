@@ -1,0 +1,181 @@
+import Link from "next/link";
+import { DeleteComponenteButton } from "@/components/delete-componente-button";
+import { EstadoBadge } from "@/components/estado-badge";
+import { FiltrosForm } from "@/components/filtros-form";
+import { enlaceSeguro, formatArs, formatCantidad, textoListado } from "@/lib/format";
+import { quietButtonClass } from "@/lib/styles";
+import type { ComponenteListItem } from "@/server/componentes";
+
+export function ComponenteList({
+  items,
+  total,
+  categorias,
+  q,
+  categoria,
+  estado,
+  aviso,
+}: {
+  items: ComponenteListItem[];
+  total: number;
+  categorias: string[];
+  q: string;
+  categoria: string;
+  estado: string;
+  aviso: string | null;
+}) {
+  const filtered = Boolean(q || categoria || estado);
+
+  return (
+    <div className="space-y-4">
+      {aviso ? (
+        <p role="status" className="rounded-2xl bg-ok-bg px-3 py-2 text-sm text-ok">
+          {aviso}
+        </p>
+      ) : null}
+      <FiltrosForm q={q} categoria={categoria} estado={estado} categorias={categorias} />
+      <p className="text-sm text-muted">{textoListado(items.length, total, filtered)}</p>
+      {items.length === 0 ? (
+        <EmptyState filtered={filtered} total={total} />
+      ) : (
+        <>
+          <div className="space-y-3 lg:hidden">
+            {items.map((item) => (
+              <ComponenteCard key={item.id} item={item} />
+            ))}
+          </div>
+          <div className="hidden overflow-x-auto rounded-3xl border border-line bg-surface shadow-card lg:block">
+            <table className="w-full border-collapse text-left text-sm">
+              <caption className="sr-only">Listado de componentes</caption>
+              <thead className="border-b border-line text-xs tracking-wide text-muted uppercase">
+                <tr>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Componente
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Categoría
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Cantidad
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Precio
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Estado
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    <span className="sr-only">Acciones</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((item) => (
+                  <tr key={item.id} className="border-b border-line last:border-0">
+                    <th scope="row" className="px-4 py-3 font-medium">
+                      <ItemTitle item={item} />
+                    </th>
+                    <td className="px-4 py-3 text-muted">{item.categoria}</td>
+                    <td className="px-4 py-3 font-mono tabular-nums">
+                      <Cantidad item={item} />
+                    </td>
+                    <td className="px-4 py-3 font-mono tabular-nums">{formatArs(item.precioUnitarioArs)}</td>
+                    <td className="px-4 py-3">
+                      <EstadoBadge estado={item.estado} />
+                    </td>
+                    <td className="px-4 py-3">
+                      <ItemActions item={item} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function ComponenteCard({ item }: { item: ComponenteListItem }) {
+  return (
+    <article className="space-y-3 rounded-3xl border border-line bg-surface p-4 shadow-card">
+      <div className="flex flex-wrap items-center gap-2">
+        <EstadoBadge estado={item.estado} />
+        <span className="text-xs text-muted">{item.categoria}</span>
+      </div>
+      <ItemTitle item={item} />
+      <p className="font-mono text-sm tabular-nums">
+        <Cantidad item={item} />
+        <span className="text-muted"> · </span>
+        {formatArs(item.precioUnitarioArs)}
+      </p>
+      <ItemActions item={item} />
+    </article>
+  );
+}
+
+function ItemTitle({ item }: { item: ComponenteListItem }) {
+  const href = enlaceSeguro(item.url);
+  return (
+    <div className="space-y-1">
+      <p className="font-medium leading-6" title={item.descripcion ?? undefined}>
+        {item.nombre}
+      </p>
+      <p className="text-xs leading-5 text-muted">
+        {item.proyectos.length > 0 ? (
+          <>
+            <span className="sr-only">Proyecto: </span>
+            {item.proyectos.join(" · ")}
+          </>
+        ) : null}
+        {item.proyectos.length > 0 && item.vendedor ? " · " : null}
+        {item.vendedor}
+      </p>
+      {href ? (
+        <a href={href} target="_blank" rel="noreferrer" className="text-xs font-medium text-accent underline-offset-2 hover:underline">
+          Ver publicación
+        </a>
+      ) : null}
+    </div>
+  );
+}
+
+function Cantidad({ item }: { item: ComponenteListItem }) {
+  const bajo = item.estado === "en_stock" && item.cantidad <= item.stockMinimo;
+  return (
+    <span>
+      {formatCantidad(item.cantidad)}
+      {bajo ? (
+        <span className="ml-2 whitespace-nowrap font-sans text-xs font-medium text-danger-text">Bajo mínimo</span>
+      ) : null}
+    </span>
+  );
+}
+
+function ItemActions({ item }: { item: ComponenteListItem }) {
+  return (
+    <div className="flex flex-wrap items-center gap-1">
+      <Link href={`/componentes/${item.id}/editar`} className={quietButtonClass}>
+        Editar
+      </Link>
+      <DeleteComponenteButton id={item.id} nombre={item.nombre} />
+    </div>
+  );
+}
+
+function EmptyState({ filtered, total }: { filtered: boolean; total: number }) {
+  if (total === 0 && !filtered) {
+    return (
+      <div className="rounded-3xl border border-dashed border-line bg-surface px-4 py-10 text-center">
+        <p className="font-medium">Todavía no hay componentes.</p>
+        <p className="mt-1 text-sm text-muted">Cargá el primero o corré la semilla del carrito.</p>
+      </div>
+    );
+  }
+  return (
+    <div className="rounded-3xl border border-dashed border-line bg-surface px-4 py-10 text-center">
+      <p className="font-medium">Ningún componente coincide con la búsqueda.</p>
+      <p className="mt-1 text-sm text-muted">Probá con otro texto o limpiá los filtros.</p>
+    </div>
+  );
+}
