@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { BotonImprimir } from "@/components/boton-imprimir";
 import { FormFallback } from "@/components/fallbacks";
 import { PageHeader } from "@/components/page-header";
-import { colorAlmacen } from "@/lib/almacenes";
+import { MiniEtiqueta } from "@/components/mini-etiqueta";
+import { codigoUbicacion, colorAlmacen, hrefAlmacen } from "@/lib/almacenes";
+import { urlDeRuta } from "@/lib/etiquetas";
 import { secondaryButtonClass } from "@/lib/styles";
 import { getAlmacen } from "@/server/almacenes";
 import { origenDePedido, qrSvg } from "@/server/qr";
@@ -27,9 +29,22 @@ async function Etiqueta({ params }: { params: Promise<{ id: string }> }) {
   if (!almacen) notFound();
 
   const origen = await origenDePedido();
-  const url = origen ? `${origen}/almacenes/${almacen.id}` : null;
+  const url = urlDeRuta(origen, hrefAlmacen(almacen.id));
   const svg = url ? await qrSvg(url) : null;
   const color = colorAlmacen(almacen.color);
+  const chicas = await Promise.all(
+    almacen.compartimentos.map(async (item) => {
+      const ruta = hrefAlmacen(almacen.id, item.numero);
+      const absoluta = urlDeRuta(origen, ruta);
+      return {
+        id: item.id,
+        titulo: codigoUbicacion(almacen.numero, item.numero),
+        detalle: item.etiqueta?.trim() || almacen.nombre,
+        url: absoluta,
+        svg: absoluta ? await qrSvg(absoluta) : null,
+      };
+    }),
+  );
 
   return (
     <div className="space-y-6">
@@ -37,7 +52,7 @@ async function Etiqueta({ params }: { params: Promise<{ id: string }> }) {
         <PageHeader
           eyebrow={almacen.nombre}
           title={`Etiqueta ${almacen.codigo}`}
-          description="Para pegar en el tupper. El QR abre este almacén."
+          description="Para pegar en el tupper. El QR grande abre el almacén y los chicos, cada compartimento."
           action={
             <>
               <Link href={`/almacenes/${almacen.id}`} className={secondaryButtonClass}>
@@ -92,6 +107,24 @@ async function Etiqueta({ params }: { params: Promise<{ id: string }> }) {
           </div>
         </div>
       </article>
+      {chicas.length > 0 ? (
+        <section aria-labelledby="etiquetas-compartimentos" className="etiquetas-corte space-y-3">
+          <h2 id="etiquetas-compartimentos" className="text-sm font-medium text-muted">
+            Compartimentos
+          </h2>
+          <div className="hoja-etiquetas">
+            {chicas.map((item) => (
+              <MiniEtiqueta
+                key={item.id}
+                titulo={item.titulo}
+                detalle={item.detalle}
+                svg={item.svg}
+                url={item.url}
+              />
+            ))}
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }

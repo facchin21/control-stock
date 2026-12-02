@@ -75,6 +75,9 @@ async function Detalle({
           <Link href={`/almacenes/${almacen.id}/etiqueta`} className={secondaryButtonClass}>
             Etiqueta
           </Link>
+          <Link href={`/etiquetas?almacen=${almacen.id}`} className={secondaryButtonClass}>
+            Hoja
+          </Link>
           <Link href={`/almacenes/${almacen.id}/editar`} className={secondaryButtonClass}>
             Editar
           </Link>
