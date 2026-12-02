@@ -113,7 +113,10 @@ export function ComponenteList({
                     <th scope="row" className="px-4 py-3 font-medium">
                       <ItemTitle item={item} />
                     </th>
-                    <td className="px-4 py-3 text-muted">{item.categoria}</td>
+                    <td className="px-4 py-3 text-muted">
+                      {item.categoria}
+                      {item.encapsulado ? ` · ${item.encapsulado}` : ""}
+                    </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2 whitespace-nowrap">
                         <span className="font-mono tabular-nums">
@@ -177,7 +180,10 @@ function ComponenteCard({ item, volver }: { item: ComponenteListItem; volver: st
     <article className="min-w-0 space-y-3 rounded-3xl border border-line bg-surface p-4 shadow-card">
       <div className="flex flex-wrap items-center gap-2">
         <EstadoBadge estado={item.estado} />
-        <span className="text-xs text-muted">{item.categoria}</span>
+        <span className="text-xs text-muted">
+          {item.categoria}
+          {item.encapsulado ? ` · ${item.encapsulado}` : ""}
+        </span>
       </div>
       <ItemTitle item={item} />
       <div className="flex flex-wrap items-center justify-between gap-2">

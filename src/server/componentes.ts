@@ -26,6 +26,9 @@ export type ComponenteListItem = {
   vendedor: string | null;
   url: string | null;
   imagenUrl: string | null;
+  datasheetUrl: string | null;
+  encapsulado: string | null;
+  sku: string | null;
   estado: EstadoComponente;
   proyectos: { id: string; nombre: string }[];
   ubicaciones: UbicacionVisible[];
@@ -145,6 +148,9 @@ async function loadComponente(id: string): Promise<ComponenteDetalle | null> {
       vendedor: componentes.vendedor,
       url: componentes.url,
       imagenUrl: componentes.imagenUrl,
+      datasheetUrl: componentes.datasheetUrl,
+      encapsulado: componentes.encapsulado,
+      sku: componentes.sku,
       estado: componentes.estado,
     })
     .from(componentes)
@@ -248,6 +254,9 @@ function selectPage(db: ReturnType<typeof getDb>, where: SQL | undefined, offset
       vendedor: componentes.vendedor,
       url: componentes.url,
       imagenUrl: componentes.imagenUrl,
+      datasheetUrl: componentes.datasheetUrl,
+      encapsulado: componentes.encapsulado,
+      sku: componentes.sku,
       estado: componentes.estado,
       proyectoId: proyectos.id,
       proyectoNombre: proyectos.nombre,
@@ -279,6 +288,9 @@ function groupRows(
         vendedor: row.vendedor,
         url: row.url,
         imagenUrl: row.imagenUrl,
+        datasheetUrl: row.datasheetUrl,
+        encapsulado: row.encapsulado,
+        sku: row.sku,
         estado: row.estado,
         proyectos: proyecto ? [proyecto] : [],
         ubicaciones: [],

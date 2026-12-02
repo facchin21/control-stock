@@ -55,6 +55,9 @@ async function Editor({ params }: { params: Promise<{ id: string }> }) {
           vendedor: row.vendedor ?? "",
           url: row.url ?? "",
           imagenUrl: row.imagenUrl ?? "",
+          datasheetUrl: row.datasheetUrl ?? "",
+          encapsulado: row.encapsulado ?? "",
+          sku: row.sku ?? "",
           estado: row.estado,
         }}
         categorias={mergeCategorias(categorias)}

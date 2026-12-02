@@ -104,6 +104,9 @@ export async function saveComponente(_prev: FormState, formData: FormData): Prom
     vendedor: parsed.data.vendedor,
     url: parsed.data.url,
     imagenUrl: parsed.data.imagenUrl,
+    datasheetUrl: parsed.data.datasheetUrl,
+    encapsulado: parsed.data.encapsulado,
+    sku: parsed.data.sku,
     estado: parsed.data.estado,
   };
 

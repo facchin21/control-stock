@@ -50,6 +50,13 @@
       "when": 1796187019616,
       "tag": "0006_compras",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796187191186,
+      "tag": "0007_fichas_componente",
+      "breakpoints": true
     }
   ]
 }
