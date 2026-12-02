@@ -2,7 +2,7 @@
 
 Inventario personal de componentes electrónicos (ESP32, Arduino y el banco de trabajo). Un solo usuario, en español (es-AR).
 
-Este primer paso deja la base, el login y el alta, baja y modificación de componentes. Las tablas de ubicaciones, proyectos, asignaciones y movimientos ya existen para los pasos siguientes.
+Incluye el login, el alta, baja y modificación de componentes, y los movimientos de stock con su historial. Las tablas de ubicaciones, proyectos y asignaciones quedan para los pasos siguientes.
 
 ## Stack
 
@@ -126,6 +126,40 @@ Las funciones corren en `iad1` (Washington, D.C.), la región de Vercel que corr
 
 La app no se indexa (`robots: noindex`). Igual conviene no publicar la URL.
 
+## Movimientos
+
+Un movimiento cambia el stock y deja el antes, el después, la cantidad del cambio, una nota opcional y la fecha. Se registra desde la ficha del componente. En el listado, + y − mueven una unidad.
+
+| En la app | En la base | Qué hace |
+| --- | --- | --- |
+| Ingreso | `entrada` | Compra o llegada. Suma la cantidad. |
+| Egreso | `salida` | Uso o consumo. Resta la cantidad. |
+| Ajuste | `ajuste` | Corrección de conteo. Se puede fijar la cantidad final o sumar y restar. |
+
+La cantidad guardada es siempre un entero positivo: es el tamaño del cambio. `cantidad_anterior` y `cantidad_posterior` son el stock antes y después. La fecha es `created_at`. Si no elegís un día, se usa el momento del registro. Si elegís un día, queda a las 12:00 de Argentina (UTC−3, sin horario de verano).
+
+El stock no puede quedar negativo. Se valida en el servidor, con el componente bloqueado, y la base lo rechaza otra vez con un check. El update de `componentes` y el insert en `movimientos` van en la misma transacción.
+
+**Estado.** Si el componente está `pendiente` y registrás un ingreso, pasa a `en_stock`. Es la llegada: mientras siga pendiente, ese ingreso es el primero que lo marca en stock. Un egreso o un ajuste no cambian el estado. `en_stock` y `descartado` tampoco cambian por un movimiento. Si lo volvés a marcar pendiente a mano, el próximo ingreso lo pasa otra vez a en stock.
+
+La semilla carga la cantidad del carrito en los pendientes. Esa cantidad ya está en el stock. Un ingreso suma encima. Si lo que llegó es justo esa cantidad, no registres otro ingreso por el mismo número: cambiá el estado a En stock, o usá un ajuste si el conteo es otro.
+
+El alta define el stock inicial y no crea un movimiento. En un componente que ya existe, la cantidad del formulario queda solo lectura: el stock se cambia con un movimiento.
+
+En la ficha se ven los 50 movimientos más nuevos. `/movimientos` lista todos, de a 50, del más nuevo al más viejo, y filtra por tipo, componente y rango de fechas (días de Argentina, inclusive).
+
+### Migración
+
+Este paso no agrega una migración. La tabla `movimientos` y el índice `movimientos_componente_fecha_idx` sobre `(componente_id, created_at)` ya están en `drizzle/0000_stock_inicial.sql`.
+
+En una base nueva alcanza:
+
+```bash
+npm run db:migrate
+```
+
+Si la base de producción ya corrió esa migración, no hace falta correrla de nuevo antes de desplegar este cambio. El build de Vercel no migra solo: si más adelante hay un SQL nuevo, corré `npm run db:migrate` contra la URL directa antes de `vercel --prod`.
+
 ## Modelo
 
 | Tabla | Uso ahora | Más adelante |
@@ -134,10 +168,10 @@ La app no se indexa (`robots: noindex`). Igual conviene no publicar la URL.
 | `ubicaciones` | solo tabla (`caja` o `cajon`, con padre opcional) | lugar físico |
 | `proyectos` | solo tabla, la semilla la deja vacía | proyectos |
 | `asignaciones` | solo tabla, la semilla no asigna componentes | asignar componentes |
-| `movimientos` | solo tabla (`entrada`, `salida`, `ajuste`) | historial |
+| `movimientos` | historial (`entrada` ingreso, `salida` egreso, `ajuste`) | — |
 
 Borrar un componente borra sus asignaciones. Si tiene movimientos, el borrado se rechaza para no perder el historial.
 
-## Próximos pasos (fuera de este PR)
+## Próximos pasos
 
-Movimientos con historial, alertas de stock mínimo, asignar componentes a proyectos, importar compras de Mercado Libre y ubicación física.
+Alertas de stock mínimo, asignar componentes a proyectos, importar compras de Mercado Libre y ubicación física.

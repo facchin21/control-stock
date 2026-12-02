@@ -12,6 +12,8 @@ export const quietDangerClass = `inline-flex h-10 items-center justify-center ro
 
 export const quietButtonClass = `inline-flex h-10 items-center justify-center rounded-full px-3 text-sm font-medium text-ink transition-colors hover:bg-line/60 ${focus}`;
 
+export const iconButtonClass = `inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-base leading-none font-medium text-ink transition-colors hover:bg-line/60 disabled:cursor-not-allowed disabled:opacity-40 ${focus}`;
+
 const controlClass =
   "w-full rounded-xl border border-line bg-bg px-3 text-base text-ink outline-none transition-shadow placeholder:text-muted/80 focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60";
 

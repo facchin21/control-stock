@@ -14,15 +14,28 @@ export function ComponenteForm({
   categorias,
   submitLabel,
   cancelHref,
+  stockSoloLectura = false,
 }: {
   initial: ComponenteFormValues & { id?: string };
   categorias: string[];
   submitLabel: string;
   cancelHref: string;
+  stockSoloLectura?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(saveComponente, initialState);
   const [values, setValues] = useState(initial);
+  const firmaServidor = `${initial.estado}:${initial.cantidad}`;
+  const [firmaVista, setFirmaVista] = useState(firmaServidor);
+  if (stockSoloLectura && firmaVista !== firmaServidor) {
+    setFirmaVista(firmaServidor);
+    setValues((current) => ({
+      ...current,
+      estado: initial.estado,
+      cantidad: initial.cantidad,
+    }));
+  }
   const errors = state.fieldErrors ?? {};
+  const cantidadValor = stockSoloLectura ? initial.cantidad : values.cantidad;
 
   function update(field: keyof ComponenteFormValues) {
     return (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -92,17 +105,27 @@ export function ComponenteForm({
             ))}
           </select>
         </Field>
-        <Field id="cantidad" label="Cantidad" error={errors.cantidad}>
+        <Field
+          id="cantidad"
+          label="Cantidad"
+          error={errors.cantidad}
+          hint={
+            stockSoloLectura
+              ? "Se cambia con un movimiento, más abajo."
+              : "Stock inicial. Después, cada cambio queda en el historial."
+          }
+        >
           <input
             id="cantidad"
             name="cantidad"
             type="text"
             inputMode="numeric"
-            value={values.cantidad}
-            onChange={update("cantidad")}
+            value={cantidadValor}
+            onChange={stockSoloLectura ? undefined : update("cantidad")}
+            readOnly={stockSoloLectura}
             aria-invalid={Boolean(errors.cantidad)}
-            aria-describedby={errors.cantidad ? "cantidad-error" : undefined}
-            className={`${fieldClass} font-mono`}
+            aria-describedby={describedBy("cantidad", true, errors.cantidad)}
+            className={stockSoloLectura ? `${fieldClass} bg-line/40 font-mono` : `${fieldClass} font-mono`}
           />
         </Field>
         <Field

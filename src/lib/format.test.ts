@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { formatArs, precioParaInput, textoListado } from "./format";
+import { formatArs, formatDelta, formatFechaHora, precioParaInput, textoListado } from "./format";
 
 test("el precio de edición conserva dos decimales", () => {
   assert.equal(precioParaInput("150.50"), "150,50");
@@ -22,6 +22,31 @@ test("el texto del listado no pagina si entra en una página", () => {
   assert.equal(
     textoListado({ shown: 3, total: 32, matched: 3, filtered: true, page: 1, pageSize: 50 }),
     "3 de 32 componentes",
+  );
+});
+
+test("el delta y la fecha se leen en es-AR", () => {
+  assert.equal(formatDelta(4), "+4");
+  assert.equal(formatDelta(-2), "−2");
+  assert.equal(formatDelta(0), "0");
+  const texto = formatFechaHora(new Date("2026-12-02T15:00:00.000Z"));
+  assert.match(texto, /2\/12\/26/);
+  assert.match(texto, /12:00/);
+});
+
+test("el texto del listado sirve para movimientos", () => {
+  assert.equal(
+    textoListado({
+      shown: 1,
+      total: 1,
+      matched: 1,
+      filtered: false,
+      page: 1,
+      pageSize: 50,
+      singular: "movimiento",
+      plural: "movimientos",
+    }),
+    "1 movimiento",
   );
 });
 

@@ -20,9 +20,9 @@ import {
 } from "../lib/estados";
 
 /**
- * Modelo del taller. La interfaz de este PR usa `componentes`.
- * Ubicaciones, proyectos, asignaciones y movimientos quedan creados
- * para historial, alertas, asignación a proyectos y lugar físico.
+ * Modelo del taller. La interfaz usa `componentes` y `movimientos`.
+ * Ubicaciones, proyectos y asignaciones quedan para el lugar físico,
+ * los proyectos y las alertas.
  */
 
 export const estadoComponente = pgEnum("estado_componente", [...ESTADOS_COMPONENTE]);

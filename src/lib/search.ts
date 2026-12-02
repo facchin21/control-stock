@@ -6,6 +6,7 @@ export function firstParam(value: string | string[] | undefined): string {
 const AVISOS = {
   guardado: "Componente guardado.",
   eliminado: "Componente eliminado.",
+  movimiento: "Movimiento registrado.",
 } as const;
 
 export function avisoDe(value: string): string | null {

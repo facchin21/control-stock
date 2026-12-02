@@ -7,10 +7,17 @@ import { requireUser } from "@/lib/auth";
 import { safeEqual } from "@/lib/safe-equal";
 import { createSession, deleteSession } from "@/lib/session";
 import { authConfigured } from "@/lib/session-token";
+import {
+  conAviso,
+  parseMovimientoForm,
+  rutaDeVuelta,
+  type MovimientoCampo,
+} from "@/lib/movimientos";
 import { isUuid, parseComponenteForm, type FieldErrors } from "@/lib/validators";
 import { getDb } from "@/db";
 import { componentes } from "@/db/schema";
 import { COMPONENTES_TAG } from "@/server/componentes";
+import { aplicarMovimiento, MOVIMIENTOS_TAG } from "@/server/movimientos";
 
 export type LoginState = {
   error?: string;
@@ -24,6 +31,11 @@ export type FormState = {
 
 export type DeleteState = {
   error?: string;
+};
+
+export type MovimientoState = {
+  error?: string;
+  fieldErrors?: Partial<Record<MovimientoCampo, string>>;
 };
 
 export async function login(_prev: LoginState, formData: FormData): Promise<LoginState> {
@@ -63,11 +75,10 @@ export async function saveComponente(_prev: FormState, formData: FormData): Prom
   }
 
   const id = String(formData.get("id") ?? "").trim();
-  const values = {
+  const datos = {
     nombre: parsed.data.nombre,
     categoria: parsed.data.categoria,
     descripcion: parsed.data.descripcion,
-    cantidad: parsed.data.cantidad,
     stockMinimo: parsed.data.stockMinimo,
     precioUnitarioArs: parsed.data.precioUnitarioArs,
     vendedor: parsed.data.vendedor,
@@ -78,14 +89,15 @@ export async function saveComponente(_prev: FormState, formData: FormData): Prom
   try {
     if (id) {
       if (!isUuid(id)) return { formError: "Ese componente no existe." };
+      // El stock de uno que ya existe solo cambia con un movimiento.
       const updated = await getDb()
         .update(componentes)
-        .set(values)
+        .set(datos)
         .where(eq(componentes.id, id))
         .returning({ id: componentes.id });
       if (updated.length === 0) return { formError: "Ese componente ya no está." };
     } else {
-      await getDb().insert(componentes).values(values);
+      await getDb().insert(componentes).values({ ...datos, cantidad: parsed.data.cantidad });
     }
   } catch (error) {
     console.error("No se pudo guardar el componente", errorCode(error));
@@ -119,6 +131,39 @@ export async function deleteComponente(_prev: DeleteState, formData: FormData): 
   updateTag(COMPONENTES_TAG);
   revalidatePath("/componentes");
   redirect("/componentes?aviso=eliminado");
+}
+
+export async function registrarMovimiento(
+  _prev: MovimientoState,
+  formData: FormData,
+): Promise<MovimientoState> {
+  await requireUser();
+  const parsed = parseMovimientoForm(formData);
+  if (!parsed.ok) {
+    return {
+      fieldErrors: parsed.fieldErrors,
+      error: parsed.formError ?? "Revisá los campos marcados.",
+    };
+  }
+
+  const fallback = `/componentes/${parsed.data.componenteId}/editar`;
+  try {
+    const result = await aplicarMovimiento(parsed.data);
+    if (!result.ok) return { error: result.error };
+  } catch (error) {
+    console.error("No se pudo registrar el movimiento", errorCode(error) ?? "sin-codigo");
+    if (errorCode(error) === "23514") {
+      return { error: "El stock no puede quedar negativo." };
+    }
+    return { error: "No se pudo registrar el movimiento." };
+  }
+
+  updateTag(COMPONENTES_TAG);
+  updateTag(MOVIMIENTOS_TAG);
+  revalidatePath("/componentes");
+  revalidatePath("/movimientos");
+  revalidatePath(fallback);
+  redirect(conAviso(rutaDeVuelta(String(formData.get("volver") ?? ""), fallback), "movimiento"));
 }
 
 function errorCode(error: unknown): string | undefined {

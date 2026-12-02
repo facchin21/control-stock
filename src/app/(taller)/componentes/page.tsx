@@ -4,7 +4,7 @@ import { ComponenteList } from "@/components/componente-list";
 import { ListFallback } from "@/components/fallbacks";
 import { PageHeader } from "@/components/page-header";
 import { mergeCategorias } from "@/lib/categorias";
-import { avisoDe, firstParam, pageNumber } from "@/lib/search";
+import { avisoDe, firstParam, listHref, pageNumber } from "@/lib/search";
 import { primaryButtonClass } from "@/lib/styles";
 import { listComponentes } from "@/server/componentes";
 
@@ -64,6 +64,7 @@ async function Listado({ searchParams }: { searchParams: Promise<Search> }) {
       categoria={categoria}
       estado={estado}
       aviso={avisoDe(firstParam(params.aviso))}
+      volver={listHref({ q, categoria, estado, page: result.page })}
     />
   );
 }

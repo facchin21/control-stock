@@ -2,6 +2,7 @@ import Link from "next/link";
 import { DeleteComponenteButton } from "@/components/delete-componente-button";
 import { EstadoBadge } from "@/components/estado-badge";
 import { FiltrosForm } from "@/components/filtros-form";
+import { StockStepper } from "@/components/stock-stepper";
 import { enlaceSeguro, formatArs, formatCantidad, textoListado } from "@/lib/format";
 import { listHref } from "@/lib/search";
 import { quietButtonClass, secondaryButtonClass } from "@/lib/styles";
@@ -18,6 +19,7 @@ export function ComponenteList({
   categoria,
   estado,
   aviso,
+  volver,
 }: {
   items: ComponenteListItem[];
   total: number;
@@ -29,6 +31,7 @@ export function ComponenteList({
   categoria: string;
   estado: string;
   aviso: string | null;
+  volver: string;
 }) {
   const filtered = Boolean(q || categoria || estado);
   const pageCount = Math.max(1, Math.ceil(matched / pageSize));
@@ -58,7 +61,7 @@ export function ComponenteList({
         <>
           <div className="space-y-3 lg:hidden">
             {items.map((item) => (
-              <ComponenteCard key={item.id} item={item} />
+              <ComponenteCard key={item.id} item={item} volver={volver} />
             ))}
           </div>
           <div className="hidden overflow-x-auto rounded-3xl border border-line bg-surface shadow-card lg:block">
@@ -93,8 +96,18 @@ export function ComponenteList({
                       <ItemTitle item={item} />
                     </th>
                     <td className="px-4 py-3 text-muted">{item.categoria}</td>
-                    <td className="px-4 py-3 font-mono tabular-nums">
-                      <Cantidad item={item} />
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-2 whitespace-nowrap">
+                        <span className="font-mono tabular-nums">
+                          <Cantidad item={item} />
+                        </span>
+                        <StockStepper
+                          key={`${item.id}-${item.cantidad}-${item.estado}`}
+                          id={item.id}
+                          nombre={item.nombre}
+                          volver={volver}
+                        />
+                      </div>
                     </td>
                     <td className="px-4 py-3 font-mono tabular-nums">{formatArs(item.precioUnitarioArs)}</td>
                     <td className="px-4 py-3">
@@ -139,7 +152,7 @@ export function ComponenteList({
   );
 }
 
-function ComponenteCard({ item }: { item: ComponenteListItem }) {
+function ComponenteCard({ item, volver }: { item: ComponenteListItem; volver: string }) {
   return (
     <article className="space-y-3 rounded-3xl border border-line bg-surface p-4 shadow-card">
       <div className="flex flex-wrap items-center gap-2">
@@ -147,11 +160,19 @@ function ComponenteCard({ item }: { item: ComponenteListItem }) {
         <span className="text-xs text-muted">{item.categoria}</span>
       </div>
       <ItemTitle item={item} />
-      <p className="font-mono text-sm tabular-nums">
-        <Cantidad item={item} />
-        <span className="text-muted"> · </span>
-        {formatArs(item.precioUnitarioArs)}
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="font-mono text-sm tabular-nums">
+          <Cantidad item={item} />
+          <span className="text-muted"> · </span>
+          {formatArs(item.precioUnitarioArs)}
+        </p>
+        <StockStepper
+          key={`${item.id}-${item.cantidad}-${item.estado}`}
+          id={item.id}
+          nombre={item.nombre}
+          volver={volver}
+        />
+      </div>
       <ItemActions item={item} />
     </article>
   );
