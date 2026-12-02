@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ComponenteImagen } from "@/components/componente-imagen";
 import { DeleteComponenteButton } from "@/components/delete-componente-button";
 import { EstadoBadge } from "@/components/estado-badge";
 import { FiltrosForm } from "@/components/filtros-form";
@@ -174,25 +175,39 @@ function ComponenteCard({ item, volver }: { item: ComponenteListItem; volver: st
 function ItemTitle({ item }: { item: ComponenteListItem }) {
   const href = enlaceSeguro(item.url);
   return (
-    <div className="space-y-1">
-      <p className="font-medium leading-6" title={item.descripcion ?? undefined}>
-        {item.nombre}
-      </p>
-      <p className="text-xs leading-5 text-muted">
-        {item.proyectos.length > 0 ? (
-          <>
-            <span className="sr-only">Proyecto: </span>
-            {item.proyectos.join(" · ")}
-          </>
+    <div className="flex items-start gap-3">
+      <Link
+        href={`/componentes/${item.id}`}
+        aria-label={`Ver ${item.nombre}`}
+        className="shrink-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      >
+        <ComponenteImagen src={item.imagenUrl} alt="" size="mini" />
+      </Link>
+      <div className="min-w-0 space-y-1">
+        <p className="font-medium leading-6" title={item.descripcion ?? undefined}>
+          <Link
+            href={`/componentes/${item.id}`}
+            className="rounded-md underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            {item.nombre}
+          </Link>
+        </p>
+        <p className="text-xs leading-5 text-muted">
+          {item.proyectos.length > 0 ? (
+            <>
+              <span className="sr-only">Proyecto: </span>
+              {item.proyectos.join(" · ")}
+            </>
+          ) : null}
+          {item.proyectos.length > 0 && item.vendedor ? " · " : null}
+          {item.vendedor}
+        </p>
+        {href ? (
+          <a href={href} target="_blank" rel="noreferrer" className="text-xs font-medium text-accent underline-offset-2 hover:underline">
+            Ver publicación
+          </a>
         ) : null}
-        {item.proyectos.length > 0 && item.vendedor ? " · " : null}
-        {item.vendedor}
-      </p>
-      {href ? (
-        <a href={href} target="_blank" rel="noreferrer" className="text-xs font-medium text-accent underline-offset-2 hover:underline">
-          Ver publicación
-        </a>
-      ) : null}
+      </div>
     </div>
   );
 }

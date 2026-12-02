@@ -21,6 +21,7 @@ export type ComponenteListItem = {
   precioUnitarioArs: string | null;
   vendedor: string | null;
   url: string | null;
+  imagenUrl: string | null;
   estado: EstadoComponente;
   proyectos: string[];
 };
@@ -132,6 +133,7 @@ async function loadComponente(id: string): Promise<ComponenteDetalle | null> {
       precioUnitarioArs: componentes.precioUnitarioArs,
       vendedor: componentes.vendedor,
       url: componentes.url,
+      imagenUrl: componentes.imagenUrl,
       estado: componentes.estado,
     })
     .from(componentes)
@@ -199,6 +201,7 @@ function selectPage(db: ReturnType<typeof getDb>, where: SQL | undefined, offset
       precioUnitarioArs: componentes.precioUnitarioArs,
       vendedor: componentes.vendedor,
       url: componentes.url,
+      imagenUrl: componentes.imagenUrl,
       estado: componentes.estado,
       proyectoNombre: proyectos.nombre,
     })

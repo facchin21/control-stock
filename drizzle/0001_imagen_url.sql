@@ -1,0 +1,1 @@
+ALTER TABLE "componentes" ADD COLUMN "imagen_url" text;

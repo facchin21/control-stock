@@ -67,6 +67,7 @@ export const componentes = pgTable(
     precioUnitarioArs: numeric("precio_unitario_ars", { precision: 12, scale: 2 }),
     vendedor: text("vendedor"),
     url: text("url"),
+    imagenUrl: text("imagen_url"),
     estado: estadoComponente("estado").notNull().default("en_stock"),
     ubicacionId: uuid("ubicacion_id").references(() => ubicaciones.id, { onDelete: "set null" }),
     ...timestamps(),

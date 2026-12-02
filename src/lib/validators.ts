@@ -1,4 +1,5 @@
 import { isEstadoComponente, type EstadoComponente } from "./estados";
+import { clasificarEnlaceFoto } from "./mercadolibre";
 
 export type ComponenteFormValues = {
   nombre: string;
@@ -9,6 +10,7 @@ export type ComponenteFormValues = {
   precioUnitarioArs: string;
   vendedor: string;
   url: string;
+  imagenUrl: string;
   estado: string;
 };
 
@@ -21,6 +23,7 @@ export type ComponenteInput = {
   precioUnitarioArs: string | null;
   vendedor: string | null;
   url: string | null;
+  imagenUrl: string | null;
   estado: EstadoComponente;
 };
 
@@ -43,6 +46,7 @@ export function emptyComponenteValues(): ComponenteFormValues {
     precioUnitarioArs: "",
     vendedor: "",
     url: "",
+    imagenUrl: "",
     estado: "en_stock",
   };
 }
@@ -57,6 +61,7 @@ export function readComponenteForm(formData: FormData): ComponenteFormValues {
     precioUnitarioArs: String(formData.get("precioUnitarioArs") ?? ""),
     vendedor: String(formData.get("vendedor") ?? ""),
     url: String(formData.get("url") ?? ""),
+    imagenUrl: String(formData.get("imagenUrl") ?? ""),
     estado: String(formData.get("estado") ?? ""),
   };
 }
@@ -95,6 +100,12 @@ export function parseComponenteForm(formData: FormData):
   const url = parseUrl(values.url);
   if (!url.ok) fieldErrors.url = url.error;
 
+  const foto = clasificarEnlaceFoto(values.imagenUrl);
+  if (foto.tipo === "invalido") fieldErrors.imagenUrl = foto.mensaje;
+  else if (foto.tipo === "publicacion") {
+    fieldErrors.imagenUrl = "Ese enlace es una publicación, no una imagen.";
+  }
+
   if (!isEstadoComponente(values.estado)) {
     fieldErrors.estado = "Elegí un estado válido.";
   }
@@ -118,6 +129,7 @@ export function parseComponenteForm(formData: FormData):
       precioUnitarioArs: precio.value,
       vendedor: vendedor || null,
       url: url.value,
+      imagenUrl: foto.tipo === "imagen" ? foto.url : null,
       estado: values.estado,
     },
   };

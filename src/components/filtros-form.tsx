@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ESTADO_LABEL, ESTADOS_COMPONENTE } from "@/lib/estados";
 import { fieldClass, primaryButtonClass, secondaryButtonClass } from "@/lib/styles";
 
@@ -69,9 +70,9 @@ export function FiltrosForm({
           Aplicar
         </button>
         {active ? (
-          <a href="/componentes" className={secondaryButtonClass}>
+          <Link href="/componentes" className={secondaryButtonClass}>
             Limpiar
-          </a>
+          </Link>
         ) : null}
       </div>
     </form>

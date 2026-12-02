@@ -51,6 +51,30 @@ test("rechaza precio, enlace y cantidad inválidos", () => {
   assert.match(parsed.fieldErrors.estado ?? "", /estado/);
 });
 
+test("la foto vacía queda nula y una publicación no se guarda como imagen", () => {
+  const vacia = parseComponenteForm(form({ ...valid, imagenUrl: "" }));
+  assert.equal(vacia.ok, true);
+  if (!vacia.ok) return;
+  assert.equal(vacia.data.imagenUrl, null);
+
+  const imagen = parseComponenteForm(
+    form({ ...valid, imagenUrl: "https://http2.mlstatic.com/D_NQ_NP_2X_1-MLA1-F.webp" }),
+  );
+  assert.equal(imagen.ok, true);
+  if (!imagen.ok) return;
+  assert.match(imagen.data.imagenUrl ?? "", /^https:\/\/http2\.mlstatic\.com\//);
+
+  const publicacion = parseComponenteForm(
+    form({
+      ...valid,
+      imagenUrl: "https://www.mercadolibre.com.ar/placa/p/MLA2069410538",
+    }),
+  );
+  assert.equal(publicacion.ok, false);
+  if (publicacion.ok) return;
+  assert.match(publicacion.fieldErrors.imagenUrl ?? "", /publicación/);
+});
+
 test("el precio vacío se guarda como nulo", () => {
   const parsed = parseComponenteForm(form({ ...valid, precioUnitarioArs: "" }));
   assert.equal(parsed.ok, true);

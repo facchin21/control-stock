@@ -54,6 +54,33 @@ La semilla lee `data/inventario.json` (carrito de Mercado Libre del 1 dic 2026, 
 - `descartado` se guarda como `descartado`
 - `cantidad` es la cantidad del carrito; el stock mínimo queda en 0
 - no crea proyectos ni asignaciones: los componentes quedan sin proyecto. Troko todavía no existe porque las piezas no llegaron
+- si la publicación de Mercado Libre responde, guarda la foto en `imagen_url`. Si no, el componente queda sin foto
+
+## Fotos
+
+Cada componente puede tener una foto (`imagen_url`, nullable). En el alta y en la edición se pega una URL de imagen y se ve la vista previa. Si pegás una publicación de Mercado Libre, el servidor intenta la foto principal: primero la API pública (`/items`, `/products` o `/user-products`) y, si eso no alcanza, el `og:image` de la ficha. Si la encuentra, un toast dice que la foto está lista y se guarda junto con el componente (el toast de creado o actualizado). Si no puede leerla, un toast de error lo avisa y el mismo texto queda en el campo; no se guarda la publicación como foto. No hay carga de archivos.
+
+La lista muestra una miniatura. La ficha del componente (`/componentes/[id]`) muestra la foto más grande. Sin foto, se ve un recuadro neutro.
+
+Las imágenes no pasan por el optimizador de Vercel (`images.unoptimized` y `unoptimized` en cada `next/image`), para no gastar la cuota del plan Hobby. El navegador las pide directo. Las miniaturas cargan con `loading="lazy"`. Los hosts de Mercado Libre (`http2.mlstatic.com` y `**.mlstatic.com`) quedan en `remotePatterns` por si más adelante se prende el optimizador solo para esos.
+
+### Completar fotos que ya están en la base
+
+La semilla nueva intenta la foto al insertar. Si los componentes ya existían (la semilla no pisa), o si Mercado Libre no respondió en ese momento:
+
+```bash
+npm run db:backfill-imagenes
+```
+
+Contra Neon, desde tu máquina, con la URL directa:
+
+```bash
+DATABASE_URL_UNPOOLED="postgresql://...sin-pooler..." npm run db:backfill-imagenes
+```
+
+Solo llena `imagen_url` vacía, y solo en componentes que vienen de `data/inventario.json` y tienen publicación de Mercado Libre. Si ya hay una foto, no la pisa. Se puede correr de nuevo. No lo corras en Vercel ni en el build: el plan gratis no tiene que salir a buscar fotos en cada deploy.
+
+Si falta la columna, el script avisa que primero hay que migrar.
 
 Si ya hay componentes, la semilla no pisa nada. Para volver a cargar y vaciar proyectos, asignaciones y movimientos:
 
@@ -92,7 +119,7 @@ Si el merge que agrega `vercel.json` igual dispara un build, cancelalo. En algun
 Primero la base, después el deploy. Si el código nuevo espera una columna que todavía no existe, al revés se rompe.
 
 1. En Vercel, `DATABASE_URL` es la URL pooled de Neon (host con `-pooler`). También tienen que estar `AUTH_USERNAME`, `AUTH_PASSWORD` y `AUTH_SECRET`. `AUTH_DISPLAY_NAME` es opcional. `DATABASE_URL_UNPOOLED` no va en Vercel: solo se usa en tu máquina.
-2. Desde tu máquina, con la URL directa:
+2. Desde tu máquina, con la URL directa. Primero la migración (agrega columnas; sin esto el sitio nuevo se rompe). Después, si ya habías sembrado, el backfill de fotos. La semilla, solo la primera vez:
 
 ```bash
 npm i -g vercel
@@ -100,9 +127,10 @@ vercel login
 vercel link
 
 DATABASE_URL_UNPOOLED="postgresql://...sin-pooler..." npm run db:migrate
+DATABASE_URL_UNPOOLED="postgresql://...sin-pooler..." npm run db:backfill-imagenes
 ```
 
-La semilla, una sola vez (no pisa componentes si ya hay):
+La semilla, una sola vez (no pisa componentes si ya hay). También intenta guardar la foto:
 
 ```bash
 DATABASE_URL_UNPOOLED="postgresql://...sin-pooler..." npm run db:seed
@@ -163,7 +191,7 @@ Si la base de producción ya corrió esa migración, no hace falta correrla de n
 
 ## Avisos
 
-Un componente creado, actualizado o eliminado, un movimiento (ingreso, egreso o ajuste, con el stock que quedó) y el cierre de sesión aparecen como un toast abajo a la derecha. Los errores de validación y del servidor también: por ejemplo, un egreso sin stock. El error de cada campo sigue al lado del campo.
+Un componente creado, actualizado o eliminado, un movimiento (ingreso, egreso o ajuste, con el stock que quedó) y el cierre de sesión aparecen como un toast abajo a la derecha. Los errores de validación y del servidor también: por ejemplo, un egreso sin stock, o no poder leer la foto de Mercado Libre. El error de cada campo sigue al lado del campo. Si la publicación sí tiene foto, otro toast avisa que quedó lista para guardar.
 
 Si la acción redirige, el resultado viaja en el query `aviso` (un código corto, no texto libre). El toaster lo lee, lo muestra y lo saca de la dirección. No consulta la base y no hay migración.
 
@@ -173,7 +201,7 @@ El toast sigue el modo claro u oscuro del sistema.
 
 | Tabla | Uso ahora | Más adelante |
 | --- | --- | --- |
-| `componentes` | ABM. Estado `en_stock`, `pendiente` o `descartado` | alertas de stock mínimo |
+| `componentes` | ABM y foto (`imagen_url`, opcional). Estado `en_stock`, `pendiente` o `descartado` | alertas de stock mínimo |
 | `ubicaciones` | solo tabla (`caja` o `cajon`, con padre opcional) | lugar físico |
 | `proyectos` | solo tabla, la semilla la deja vacía | proyectos |
 | `asignaciones` | solo tabla, la semilla no asigna componentes | asignar componentes |

@@ -6,6 +6,8 @@ import { resolve } from "node:path";
 import { Pool } from "pg";
 import { directDatabaseUrl } from "../src/db/direct-url";
 import { buildSeedPlan, parseInventario } from "../src/db/inventario";
+import { adjuntarImagenes, parsePublicacionMl } from "../src/lib/mercadolibre";
+import { resolverPublicaciones } from "../src/lib/mercadolibre-resolver";
 import * as schema from "../src/db/schema";
 
 config({ path: ".env" });
@@ -31,6 +33,12 @@ async function main() {
       return;
     }
 
+    const fotos = await resolverPublicaciones(
+      plan.componentes.flatMap((item) => (item.url && parsePublicacionMl(item.url) ? [item.url] : [])),
+      { pausaMs: 200 },
+    );
+    const conFoto = adjuntarImagenes(plan.componentes, fotos);
+
     await db.transaction(async (tx) => {
       if (force) {
         await tx.execute(
@@ -39,7 +47,7 @@ async function main() {
       }
 
       await tx.insert(schema.componentes).values(
-        plan.componentes.map((item) => ({
+        conFoto.map((item) => ({
           nombre: item.nombre,
           categoria: item.categoria,
           descripcion: item.descripcion,
@@ -48,15 +56,17 @@ async function main() {
           precioUnitarioArs: item.precioUnitarioArs,
           vendedor: item.vendedor,
           url: item.url,
+          imagenUrl: item.imagenUrl,
           estado: item.estado,
         })),
       );
     });
 
-    const pendientes = plan.componentes.filter((item) => item.estado === "pendiente").length;
-    const descartados = plan.componentes.filter((item) => item.estado === "descartado").length;
+    const pendientes = conFoto.filter((item) => item.estado === "pendiente").length;
+    const descartados = conFoto.filter((item) => item.estado === "descartado").length;
+    const conImagen = conFoto.filter((item) => item.imagenUrl).length;
     console.log(
-      `Semilla lista: ${plan.componentes.length} componentes (${pendientes} pendientes, ${descartados} descartados), sin proyectos ni asignaciones.`,
+      `Semilla lista: ${conFoto.length} componentes (${pendientes} pendientes, ${descartados} descartados, ${conImagen} con foto), sin proyectos ni asignaciones.`,
     );
   } finally {
     await pool.end();

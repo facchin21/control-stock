@@ -8,6 +8,8 @@ import { safeEqual } from "@/lib/safe-equal";
 import { createSession, deleteSession } from "@/lib/session";
 import { authConfigured } from "@/lib/session-token";
 import { escribirAviso, type Aviso } from "@/lib/aviso";
+import { MENSAJE_FOTO_ML, clasificarEnlaceFoto } from "@/lib/mercadolibre";
+import { resolverImagenDeEnlace } from "@/lib/mercadolibre-resolver";
 import {
   conAviso,
   parseMovimientoForm,
@@ -74,6 +76,18 @@ export async function logout() {
 
 export async function saveComponente(_prev: FormState, formData: FormData): Promise<FormState> {
   await requireUser();
+  const foto = clasificarEnlaceFoto(String(formData.get("imagenUrl") ?? ""));
+  if (foto.tipo === "publicacion") {
+    const imagen = await resolverImagenDeEnlace(foto.url);
+    if (!imagen) {
+      return fallo({
+        fieldErrors: { imagenUrl: MENSAJE_FOTO_ML },
+        formError: MENSAJE_FOTO_ML,
+      });
+    }
+    formData.set("imagenUrl", imagen);
+  }
+
   const parsed = parseComponenteForm(formData);
   if (!parsed.ok) {
     return fallo({ fieldErrors: parsed.fieldErrors, formError: "Revisá los campos marcados." });
@@ -88,6 +102,7 @@ export async function saveComponente(_prev: FormState, formData: FormData): Prom
     precioUnitarioArs: parsed.data.precioUnitarioArs,
     vendedor: parsed.data.vendedor,
     url: parsed.data.url,
+    imagenUrl: parsed.data.imagenUrl,
     estado: parsed.data.estado,
   };
 

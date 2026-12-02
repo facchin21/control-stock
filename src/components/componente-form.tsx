@@ -1,11 +1,15 @@
 "use client";
 
-import { useActionState, useState, type ChangeEvent, type ReactNode } from "react";
+import { useActionState, useEffect, useRef, useState, type ChangeEvent, type ClipboardEvent, type ReactNode } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
+import { ComponenteImagen } from "@/components/componente-imagen";
 import { useAvisoError } from "@/components/use-aviso-error";
 import { ESTADO_LABEL, ESTADOS_COMPONENTE } from "@/lib/estados";
+import { MENSAJE_FOTO_LISTA, clasificarEnlaceFoto } from "@/lib/mercadolibre";
 import { fieldClass, panelClass, primaryButtonClass, secondaryButtonClass, textareaClass } from "@/lib/styles";
 import { saveComponente, type FormState } from "@/server/actions";
+import { buscarFotoPublicacion } from "@/server/imagenes";
 import type { ComponenteFormValues } from "@/lib/validators";
 
 const initialState: FormState = {};
@@ -36,8 +40,65 @@ export function ComponenteForm({
       cantidad: initial.cantidad,
     }));
   }
+  const [buscandoFoto, setBuscandoFoto] = useState(false);
+  const [avisoFoto, setAvisoFoto] = useState<string | null>(null);
   const errors = state.fieldErrors ?? {};
   const cantidadValor = stockSoloLectura ? initial.cantidad : values.cantidad;
+  const pedidoFoto = useRef(0);
+  const timerFoto = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const imagenRef = useRef(initial.imagenUrl);
+  const claseFoto = clasificarEnlaceFoto(values.imagenUrl);
+  const previa = claseFoto.tipo === "imagen" ? claseFoto.url : null;
+
+  useEffect(() => {
+    return () => {
+      if (timerFoto.current) clearTimeout(timerFoto.current);
+    };
+  }, []);
+
+  async function buscarPublicacion(url: string) {
+    const id = ++pedidoFoto.current;
+    setBuscandoFoto(true);
+    setAvisoFoto(null);
+    const result = await buscarFotoPublicacion(url);
+    if (pedidoFoto.current !== id) return;
+    setBuscandoFoto(false);
+    if (clasificarEnlaceFoto(imagenRef.current).tipo === "imagen") return;
+    if (result.ok) {
+      imagenRef.current = result.imagenUrl;
+      setValues((current) => ({ ...current, imagenUrl: result.imagenUrl }));
+      toast.success(MENSAJE_FOTO_LISTA, { id: "foto-publicacion" });
+      return;
+    }
+    setAvisoFoto(result.mensaje);
+    toast.error(result.mensaje, { id: "foto-publicacion", duration: 8000 });
+  }
+
+  function programarBusqueda(url: string) {
+    if (timerFoto.current) clearTimeout(timerFoto.current);
+    timerFoto.current = setTimeout(() => {
+      if (clasificarEnlaceFoto(imagenRef.current).tipo !== "publicacion") return;
+      void buscarPublicacion(url);
+    }, 400);
+  }
+
+  function onFotoChange(event: ChangeEvent<HTMLInputElement>) {
+    const next = event.target.value;
+    imagenRef.current = next;
+    setValues((current) => ({ ...current, imagenUrl: next }));
+    setAvisoFoto(null);
+    const clase = clasificarEnlaceFoto(next);
+    if (clase.tipo === "publicacion") programarBusqueda(clase.url);
+    else if (timerFoto.current) clearTimeout(timerFoto.current);
+  }
+
+  function onFotoPaste(event: ClipboardEvent<HTMLInputElement>) {
+    const clase = clasificarEnlaceFoto(event.clipboardData.getData("text"));
+    if (clase.tipo !== "publicacion") return;
+    imagenRef.current = clase.url;
+    if (timerFoto.current) clearTimeout(timerFoto.current);
+    void buscarPublicacion(clase.url);
+  }
 
   function update(field: keyof ComponenteFormValues) {
     return (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -47,7 +108,16 @@ export function ComponenteForm({
   }
 
   return (
-    <form action={formAction} className={`${panelClass} space-y-5`} noValidate>
+    <form
+      action={formAction}
+      className={`${panelClass} space-y-5`}
+      noValidate
+      onReset={(event) => {
+        // Al enviar, React llama a form.reset(). En el select eso elige la
+        // primera opción (en stock) si la acción vuelve con un error.
+        event.preventDefault();
+      }}
+    >
       {initial.id ? <input type="hidden" name="id" value={initial.id} /> : null}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id="nombre" label="Nombre" error={errors.nombre} className="sm:col-span-2">
@@ -183,6 +253,37 @@ export function ComponenteForm({
             aria-describedby={errors.url ? "url-error" : undefined}
             className={fieldClass}
           />
+        </Field>
+        <Field
+          id="imagenUrl"
+          label="Foto"
+          error={errors.imagenUrl ?? avisoFoto ?? undefined}
+          hint="Pegá la URL de una imagen. Si pegás la publicación de Mercado Libre, buscamos la foto principal."
+          className="sm:col-span-2"
+        >
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <ComponenteImagen src={previa} alt={values.nombre ? `Vista previa de ${values.nombre}` : "Vista previa"} size="previa" />
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <input
+                id="imagenUrl"
+                name="imagenUrl"
+                type="url"
+                inputMode="url"
+                value={values.imagenUrl}
+                onChange={onFotoChange}
+                onPaste={onFotoPaste}
+                placeholder="https://"
+                aria-invalid={Boolean(errors.imagenUrl || avisoFoto)}
+                aria-describedby={describedBy("imagenUrl", true, errors.imagenUrl ?? avisoFoto ?? undefined)}
+                className={fieldClass}
+              />
+              {buscandoFoto ? (
+                <p role="status" className="text-xs text-muted">
+                  Buscando la foto de la publicación…
+                </p>
+              ) : null}
+            </div>
+          </div>
         </Field>
         <Field id="descripcion" label="Descripción" error={errors.descripcion} className="sm:col-span-2">
           <textarea
