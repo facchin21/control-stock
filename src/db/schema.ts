@@ -316,3 +316,50 @@ export const trabajosImpresion = pgTable(
     ),
   ],
 );
+
+/** Compra pegada (Mercado Libre o manual). La referencia evita cargar dos veces el mismo pegado. */
+export const compras = pgTable(
+  "compras",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    origen: text("origen").notNull(),
+    referencia: text("referencia"),
+    totalArs: numeric("total_ars", { precision: 12, scale: 2 }),
+    compradaEn: timestamp("comprada_en", { withTimezone: true }).notNull().defaultNow(),
+    notas: text("notas"),
+    ...timestamps(),
+  },
+  (table) => [
+    uniqueIndex("compras_referencia_uq").on(table.referencia),
+    index("compras_fecha_idx").on(table.compradaEn),
+    check("compras_origen_ck", sql`${table.origen} in ('mercadolibre', 'manual')`),
+    check("compras_total_ck", sql`${table.totalArs} is null or ${table.totalArs} >= 0`),
+  ],
+);
+
+export const compraItems = pgTable(
+  "compra_items",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    compraId: uuid("compra_id")
+      .notNull()
+      .references(() => compras.id, { onDelete: "cascade" }),
+    componenteId: uuid("componente_id").references(() => componentes.id, { onDelete: "set null" }),
+    nombreRaw: text("nombre_raw").notNull(),
+    cantidad: integer("cantidad").notNull(),
+    precioUnitarioArs: numeric("precio_unitario_ars", { precision: 12, scale: 2 }),
+    url: text("url"),
+    imagenUrl: text("imagen_url"),
+    vendedor: text("vendedor"),
+    ...timestamps(),
+  },
+  (table) => [
+    index("compra_items_compra_idx").on(table.compraId),
+    index("compra_items_componente_idx").on(table.componenteId),
+    check("compra_items_cantidad_ck", sql`${table.cantidad} > 0`),
+    check(
+      "compra_items_precio_ck",
+      sql`${table.precioUnitarioArs} is null or ${table.precioUnitarioArs} >= 0`,
+    ),
+  ],
+);

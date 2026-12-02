@@ -2,8 +2,11 @@ import {
   imagenDesdeHtml,
   itemIdDesdeBusqueda,
   itemIdDesdeHtml,
+  leerFichaMl,
   leerFotoMl,
   parsePublicacionMl,
+  tituloDesdeHtml,
+  type FichaMl,
   type PublicacionMl,
 } from "./mercadolibre";
 
@@ -34,6 +37,45 @@ export async function resolverImagenDeEnlace(
     return await resolverPublicacion(pub, fetcher);
   } catch {
     return null;
+  }
+}
+
+const FICHA_VACIA: FichaMl = { titulo: null, precio: null, vendedor: null, imagen: null };
+
+/**
+ * Lee título, precio, vendedor y foto de una publicación.
+ * Si Mercado Libre no responde, devuelve la ficha vacía: la compra se carga a mano.
+ */
+export async function resolverFichaDeEnlace(
+  raw: string,
+  fetcher: typeof fetch = fetch,
+): Promise<FichaMl> {
+  const pub = parsePublicacionMl(raw);
+  if (!pub) return FICHA_VACIA;
+  try {
+    if (pub.tipo === "item" || pub.itemId) {
+      const id = pub.tipo === "item" ? pub.id : pub.itemId;
+      if (id) {
+        const data = await traerJson(`${API}/items/${id}`, fetcher);
+        const ficha = data ? leerFichaMl(data) : FICHA_VACIA;
+        if (ficha.titulo || ficha.imagen) return ficha;
+      }
+    }
+    if (pub.tipo === "producto") {
+      const data = await traerJson(`${API}/products/${pub.id}`, fetcher);
+      const ficha = data ? leerFichaMl(data) : FICHA_VACIA;
+      if (ficha.titulo || ficha.imagen) return ficha;
+    }
+    const html = await traer(pub.pagina, "pagina", fetcher);
+    if (!html || html.status !== 200 || !html.body) return FICHA_VACIA;
+    return {
+      titulo: tituloDesdeHtml(html.body),
+      precio: null,
+      vendedor: null,
+      imagen: imagenDesdeHtml(html.body),
+    };
+  } catch {
+    return FICHA_VACIA;
   }
 }
 

@@ -43,6 +43,13 @@
       "when": 1796186608995,
       "tag": "0005_impresion_3d",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796187019616,
+      "tag": "0006_compras",
+      "breakpoints": true
     }
   ]
 }

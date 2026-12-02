@@ -142,6 +142,34 @@ export function leerFotoMl(data: unknown): string | null {
   return normal ? ampliarMiniaturaMl(normal) : null;
 }
 
+export type FichaMl = {
+  titulo: string | null;
+  precio: string | null;
+  vendedor: string | null;
+  imagen: string | null;
+};
+
+/** Título, precio y vendedor de la API pública. Si falta un dato, queda null. */
+export function leerFichaMl(data: unknown): FichaMl {
+  const record = desarmar(data);
+  if (!record) return { titulo: null, precio: null, vendedor: null, imagen: null };
+  const titulo = primerString(record.title, record.name);
+  const vendedor = nickname(record.seller);
+  return {
+    titulo: titulo ? titulo.replace(/\s+/g, " ").trim().slice(0, 200) : null,
+    precio: precioDeApi(record.price),
+    vendedor: vendedor ? vendedor.slice(0, 80) : null,
+    imagen: leerFotoMl(data),
+  };
+}
+
+export function tituloDesdeHtml(html: string): string | null {
+  const candidatos = contenidosMeta(html, "og:title");
+  const titulo = candidatos.find((item) => item.trim());
+  if (!titulo) return null;
+  return titulo.replace(/\s+/g, " ").replace(/\s*\|\s*Mercado Libre.*$/i, "").trim().slice(0, 200) || null;
+}
+
 export function itemIdDesdeBusqueda(data: unknown): string | null {
   if (!data || typeof data !== "object" || !("results" in data)) return null;
   const results = (data as { results: unknown }).results;
@@ -319,6 +347,18 @@ function decodeHtml(value: string): string {
     .replace(/&#x2F;/gi, "/")
     .replace(/&#47;/g, "/")
     .replace(/&quot;/g, '"');
+}
+
+function nickname(seller: unknown): string | null {
+  if (!seller || typeof seller !== "object" || !("nickname" in seller)) return null;
+  const valor = (seller as { nickname: unknown }).nickname;
+  return typeof valor === "string" && valor.trim() ? valor.trim() : null;
+}
+
+function precioDeApi(value: unknown): string | null {
+  const numero = typeof value === "number" ? value : typeof value === "string" ? Number(value) : NaN;
+  if (!Number.isFinite(numero) || numero < 0 || numero > 99_999_999.99) return null;
+  return (Math.round(numero * 100) / 100).toFixed(2);
 }
 
 function primerString(...valores: unknown[]): string | null {
