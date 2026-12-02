@@ -7,6 +7,7 @@ import { quietButtonClass } from "@/lib/styles";
 const enlaces = [
   { href: "/componentes", label: "Componentes" },
   { href: "/almacenes", label: "Almacenes" },
+  { href: "/reposicion", label: "Reposición" },
   { href: "/proyectos", label: "Proyectos" },
   { href: "/movimientos", label: "Movimientos" },
 ];
@@ -23,8 +24,9 @@ export function NavEstatica() {
   );
 }
 
-export function NavPrincipal() {
+export function NavPrincipal({ reposicion = 0 }: { reposicion?: number }) {
   const pathname = usePathname();
+  const aviso = reposicion > 99 ? "99+" : String(reposicion);
 
   return (
     <nav aria-label="Secciones" className="flex flex-wrap items-center gap-1">
@@ -38,6 +40,14 @@ export function NavPrincipal() {
             className={actual ? `${quietButtonClass} bg-line/70` : quietButtonClass}
           >
             {enlace.label}
+            {enlace.href === "/reposicion" && reposicion > 0 ? (
+              <span
+                className="ml-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-danger-bg px-1.5 text-xs font-medium text-danger-text tabular-nums"
+                aria-label={reposicion === 1 ? "1 parte bajo mínimo" : `${reposicion} partes bajo mínimo`}
+              >
+                {aviso}
+              </span>
+            ) : null}
           </Link>
         );
       })}

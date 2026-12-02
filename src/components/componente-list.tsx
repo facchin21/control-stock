@@ -6,6 +6,7 @@ import { FiltrosForm } from "@/components/filtros-form";
 import { StockStepper } from "@/components/stock-stepper";
 import { CodigosUbicacion } from "@/components/ubicacion-marca";
 import { enlaceSeguro, formatArs, formatCantidad, textoListado } from "@/lib/format";
+import { estaBajoMinimo } from "@/lib/reposicion";
 import { listHref } from "@/lib/search";
 import { quietButtonClass, secondaryButtonClass } from "@/lib/styles";
 import type { ComponenteListItem } from "@/server/componentes";
@@ -21,6 +22,7 @@ export function ComponenteList({
   q,
   categoria,
   estado,
+  bajo,
   almacen,
   ubicacion,
   volver,
@@ -35,13 +37,14 @@ export function ComponenteList({
   q: string;
   categoria: string;
   estado: string;
+  bajo: boolean;
   almacen: string;
   ubicacion: string;
   volver: string;
 }) {
-  const filtered = Boolean(q || categoria || estado || almacen || ubicacion);
+  const filtered = Boolean(q || categoria || estado || bajo || almacen || ubicacion);
   const pageCount = Math.max(1, Math.ceil(matched / pageSize));
-  const filters = { q, categoria, estado, almacen, ubicacion };
+  const filters = { q, categoria, estado, bajo, almacen, ubicacion };
 
   return (
     <div className="space-y-4">
@@ -49,6 +52,7 @@ export function ComponenteList({
         q={q}
         categoria={categoria}
         estado={estado}
+        bajo={bajo}
         categorias={categorias}
         almacenes={almacenes}
         almacen={almacen}
@@ -65,7 +69,11 @@ export function ComponenteList({
         })}
       </p>
       {items.length === 0 ? (
-        <EmptyState filtered={filtered} total={total} />
+        <EmptyState
+          filtered={filtered}
+          total={total}
+          soloBajo={bajo && !q && !categoria && !estado && !almacen && !ubicacion}
+        />
       ) : (
         <>
           <div className="space-y-3 lg:hidden">
@@ -236,7 +244,7 @@ function ItemTitle({ item }: { item: ComponenteListItem }) {
 }
 
 function Cantidad({ item }: { item: ComponenteListItem }) {
-  const bajo = item.estado === "en_stock" && item.cantidad <= item.stockMinimo;
+  const bajo = estaBajoMinimo(item);
   return (
     <span>
       {formatCantidad(item.cantidad)}
@@ -258,7 +266,23 @@ function ItemActions({ item }: { item: ComponenteListItem }) {
   );
 }
 
-function EmptyState({ filtered, total }: { filtered: boolean; total: number }) {
+function EmptyState({
+  filtered,
+  total,
+  soloBajo,
+}: {
+  filtered: boolean;
+  total: number;
+  soloBajo: boolean;
+}) {
+  if (soloBajo) {
+    return (
+      <div className="rounded-3xl border border-dashed border-line bg-surface px-4 py-10 text-center">
+        <p className="font-medium">Ningún componente está por debajo del mínimo.</p>
+        <p className="mt-1 text-sm text-muted">El mínimo se carga al editar. Con 0 no hay aviso.</p>
+      </div>
+    );
+  }
   if (total === 0 && !filtered) {
     return (
       <div className="rounded-3xl border border-dashed border-line bg-surface px-4 py-10 text-center">
