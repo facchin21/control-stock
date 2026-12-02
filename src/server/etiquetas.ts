@@ -2,21 +2,22 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { and, asc, eq, exists, ne, type SQL } from "drizzle-orm";
 import { getDb } from "@/db";
-import { almacenes, compartimentos, componentes, ubicacionesComponente } from "@/db/schema";
+import { almacenes, bobinas, compartimentos, componentes, ubicacionesComponente } from "@/db/schema";
 import { codigoAlmacen, codigoUbicacion } from "@/lib/almacenes";
 import {
   MAX_ETIQUETAS,
   rutaAlmacen,
+  rutaBobina,
   rutaCompartimento,
   rutaComponente,
   type FiltroEtiquetas,
 } from "@/lib/etiquetas";
 import { requireUser } from "@/lib/auth";
-import { ALMACENES_TAG, COMPONENTES_TAG } from "@/lib/tags";
+import { ALMACENES_TAG, COMPONENTES_TAG, IMPRESION_TAG } from "@/lib/tags";
 
 export type EtiquetaLista = {
   clave: string;
-  tipo: "componente" | "almacen" | "compartimento";
+  tipo: "componente" | "almacen" | "compartimento" | "bobina";
   titulo: string;
   detalle: string;
   ruta: string;
@@ -34,19 +35,21 @@ export async function listarEtiquetas(filtro: FiltroEtiquetas): Promise<{
 
 async function loadEtiquetas(tipo: FiltroEtiquetas["tipo"], almacenId: string) {
   "use cache: private";
-  cacheTag(COMPONENTES_TAG, ALMACENES_TAG);
+  cacheTag(COMPONENTES_TAG, ALMACENES_TAG, IMPRESION_TAG);
   cacheLife(VIDA);
 
   const db = getDb();
   const quiereComponentes = tipo === "" || tipo === "componentes";
   const quiereAlmacenes = tipo === "" || tipo === "almacenes";
   const quiereCompartimentos = tipo === "" || tipo === "compartimentos";
+  const quiereBobinas = (tipo === "" || tipo === "bobinas") && !almacenId;
 
-  const [filasComponentes, filasAlmacenes, filasCompartimentos, lugares] = await Promise.all([
+  const [filasComponentes, filasAlmacenes, filasCompartimentos, lugares, filasBobinas] = await Promise.all([
     quiereComponentes ? componentesDe(db, almacenId) : Promise.resolve([]),
     quiereAlmacenes ? almacenesDe(db, almacenId) : Promise.resolve([]),
     quiereCompartimentos ? compartimentosDe(db, almacenId) : Promise.resolve([]),
     quiereComponentes ? lugaresDe(db) : Promise.resolve([]),
+    quiereBobinas ? bobinasDe(db) : Promise.resolve([]),
   ]);
 
   const porComponente = new Map<string, string[]>();
@@ -71,6 +74,13 @@ async function loadEtiquetas(tipo: FiltroEtiquetas["tipo"], almacenId: string) {
       titulo: codigoUbicacion(fila.numeroAlmacen, fila.numero),
       detalle: fila.etiqueta?.trim() || fila.nombreAlmacen,
       ruta: rutaCompartimento(fila.almacenId, fila.numero),
+    })),
+    ...filasBobinas.map((fila) => ({
+      clave: `bobina-${fila.id}`,
+      tipo: "bobina" as const,
+      titulo: `${fila.material} ${fila.color}`,
+      detalle: `${fila.marca} · ${fila.pesoRestanteG} g`,
+      ruta: rutaBobina(fila.id),
     })),
     ...filasComponentes.map((fila) => {
       const codigos = porComponente.get(fila.id) ?? [];
@@ -171,6 +181,21 @@ function compartimentosDe(db: ReturnType<typeof getDb>, almacenId: string) {
     .innerJoin(almacenes, eq(almacenes.id, compartimentos.almacenId))
     .where(eq(almacenes.id, almacenId))
     .orderBy(asc(almacenes.numero), asc(compartimentos.numero))
+    .limit(MAX_ETIQUETAS + 1);
+}
+
+function bobinasDe(db: ReturnType<typeof getDb>) {
+  return db
+    .select({
+      id: bobinas.id,
+      marca: bobinas.marca,
+      material: bobinas.material,
+      color: bobinas.color,
+      pesoRestanteG: bobinas.pesoRestanteG,
+    })
+    .from(bobinas)
+    .where(ne(bobinas.estado, "archivada"))
+    .orderBy(asc(bobinas.material), asc(bobinas.color), asc(bobinas.marca))
     .limit(MAX_ETIQUETAS + 1);
 }
 

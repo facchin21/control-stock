@@ -28,6 +28,10 @@ test("el QR de un compartimento conserva el número", () => {
   assert.equal(destinoDeLectura(`https://x.test/almacenes/${ID}`), `/almacenes/${ID}`);
 });
 
+test("el QR de una bobina abre su ficha", () => {
+  assert.equal(destinoDeLectura(`https://taller.example/impresion/bobinas/${ID}`), `/impresion/bobinas/${ID}`);
+});
+
 test("un código de tupper va al buscador que ya existe", () => {
   assert.equal(destinoDeLectura("T-03 / 5"), "/almacenes/ir?q=T-03%20%2F%205");
   assert.equal(destinoDeLectura("T-12"), "/almacenes/ir?q=T-12");

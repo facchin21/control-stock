@@ -21,6 +21,7 @@ const FILTROS: { tipo: TipoEtiqueta | ""; label: string }[] = [
   { tipo: "almacenes", label: "Tuppers" },
   { tipo: "compartimentos", label: "Compartimentos" },
   { tipo: "componentes", label: "Componentes" },
+  { tipo: "bobinas", label: "Bobinas" },
 ];
 
 export default function EtiquetasPage({ searchParams }: { searchParams: Promise<Search> }) {
@@ -93,6 +94,7 @@ function Secciones({ items }: { items: Array<EtiquetaLista & { svg: string | nul
     { titulo: "Tuppers", tipo: "almacen" },
     { titulo: "Compartimentos", tipo: "compartimento" },
     { titulo: "Componentes", tipo: "componente" },
+    { titulo: "Bobinas", tipo: "bobina" },
   ];
   return (
     <div className="space-y-8">

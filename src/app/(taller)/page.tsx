@@ -5,7 +5,9 @@ import { PageHeader } from "@/components/page-header";
 import { TipoMovimientoBadge } from "@/components/tipo-movimiento-badge";
 import { formatCantidad, formatDelta, formatFechaHora } from "@/lib/format";
 import { primaryButtonClass, secondaryButtonClass } from "@/lib/styles";
+import { textoGramos } from "@/lib/impresion";
 import { resumenValor } from "@/lib/tablero";
+import { resumenImpresion } from "@/server/impresion";
 import { getTablero } from "@/server/tablero";
 
 export const metadata = {
@@ -42,7 +44,7 @@ export default function TableroPage() {
 }
 
 async function Resumen() {
-  const tablero = await getTablero();
+  const [tablero, impresion] = await Promise.all([getTablero(), resumenImpresion()]);
   const valor = resumenValor({
     componentes: tablero.componentesEnStock,
     sinPrecio: tablero.sinPrecio,
@@ -88,6 +90,38 @@ async function Resumen() {
           <Stat etiqueta="Ocupados" valor={formatCantidad(tablero.ocupados)} />
           <Stat etiqueta="Vacíos" valor={formatCantidad(tablero.vacios)} />
         </div>
+      </section>
+
+      <section aria-labelledby="titulo-filamento" className="space-y-3">
+        <div className="flex items-end justify-between gap-3">
+          <h2 id="titulo-filamento" className="text-lg font-semibold">
+            Filamento
+          </h2>
+          <Link href="/impresion" className="text-sm font-medium text-accent underline-offset-2 hover:underline">
+            Impresión
+          </Link>
+        </div>
+        {impresion.porMaterial.length === 0 ? (
+          <p className="text-sm text-muted">Todavía no hay bobinas cargadas.</p>
+        ) : (
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {impresion.porMaterial.map((item) => (
+              <li key={`${item.material}-${item.color}`} className="rounded-2xl border border-line bg-surface px-4 py-3">
+                <p className="font-medium">
+                  {item.material} {item.color}
+                </p>
+                <p className="font-mono text-sm text-muted">{textoGramos(item.restante)}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+        {impresion.bajas.length > 0 ? (
+          <p className="rounded-2xl bg-copper-bg px-3 py-2 text-sm text-copper">
+            {impresion.bajas.length === 1
+              ? "Una bobina está por debajo del aviso."
+              : `${impresion.bajas.length} bobinas están por debajo del aviso.`}
+          </p>
+        ) : null}
       </section>
 
       <section aria-labelledby="titulo-armado" className="space-y-3">

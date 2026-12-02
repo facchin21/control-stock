@@ -9,7 +9,7 @@ import { isUuid } from "./validators";
 
 export const MAX_ETIQUETAS = 300;
 
-export const TIPOS_ETIQUETA = ["componentes", "almacenes", "compartimentos"] as const;
+export const TIPOS_ETIQUETA = ["componentes", "almacenes", "compartimentos", "bobinas"] as const;
 
 export type TipoEtiqueta = (typeof TIPOS_ETIQUETA)[number];
 
@@ -21,6 +21,7 @@ export type FiltroEtiquetas = {
 const UUID = "([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})";
 const COMPONENTE = new RegExp(`^/componentes/${UUID}/?$`, "i");
 const ALMACEN = new RegExp(`^/almacenes/${UUID}/?$`, "i");
+const BOBINA = new RegExp(`^/impresion/bobinas/${UUID}/?$`, "i");
 
 export function rutaComponente(id: string): string {
   return `/componentes/${id}`;
@@ -32,6 +33,10 @@ export function rutaAlmacen(id: string): string {
 
 export function rutaCompartimento(almacenId: string, numero: number): string {
   return hrefAlmacen(almacenId, numero);
+}
+
+export function rutaBobina(id: string): string {
+  return `/impresion/bobinas/${id}`;
 }
 
 export function urlDeRuta(origen: string | null, ruta: string): string | null {
@@ -74,6 +79,11 @@ export function destinoDeLectura(texto: string): string | null {
     const componente = path.match(COMPONENTE);
     if (componente?.[1] && isUuid(componente[1]) && !url.search) {
       return rutaComponente(componente[1].toLowerCase());
+    }
+
+    const bobina = path.match(BOBINA);
+    if (bobina?.[1] && isUuid(bobina[1]) && !url.search) {
+      return rutaBobina(bobina[1].toLowerCase());
     }
 
     const almacen = path.match(ALMACEN);
