@@ -15,7 +15,7 @@ export default function ProyectosPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Taller"
+        eyebrow="Taller de Fermín"
         title="Proyectos"
         description="El plan de cada proyecto no toca el stock. Se descuenta recién cuando lo armás."
         action={

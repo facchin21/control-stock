@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { Marca } from "@/components/marca";
 import { NavEstatica, NavPrincipal } from "@/components/nav-principal";
 import { requireUser } from "@/lib/auth";
 import { secondaryButtonClass } from "@/lib/styles";
@@ -11,11 +12,9 @@ export function Header() {
       <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 sm:px-6">
         <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
           <Link href="/componentes" className="flex min-w-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent font-mono text-sm font-semibold text-on-accent">
-              T
-            </span>
+            <Marca className="h-9 w-9 shrink-0" />
             <span className="min-w-0">
-              <span className="block text-base font-semibold leading-tight">Taller</span>
+              <span className="block text-base font-extrabold tracking-tight leading-tight">Taller de Fermín</span>
               <span className="block truncate text-xs text-muted">Stock de componentes</span>
             </span>
           </Link>
