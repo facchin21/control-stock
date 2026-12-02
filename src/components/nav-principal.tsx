@@ -10,6 +10,7 @@ const enlaces = [
   { href: "/reposicion", label: "Reposición" },
   { href: "/proyectos", label: "Proyectos" },
   { href: "/movimientos", label: "Movimientos" },
+  { href: "/exportar", label: "Exportar" },
 ];
 
 export function NavEstatica() {
