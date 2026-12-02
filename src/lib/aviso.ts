@@ -31,6 +31,16 @@ const MENSAJE = {
   ubicacion: "Ubicación guardada. El stock no cambió.",
   "ubicacion-sin": "Ubicación guardada. Queda cantidad sin ubicar. El stock no cambió.",
   "ubicacion-exceso": "Ubicación guardada. Las ubicaciones superan el stock, que no se modificó.",
+  "bobina-creada": "Bobina cargada.",
+  "bobina-actualizada": "Bobina actualizada.",
+  "bobina-eliminada": "Bobina eliminada.",
+  "trabajo-creado": "Trabajo en la cola. El filamento no cambió.",
+  "trabajo-imprimiendo": "El trabajo pasó a imprimiendo.",
+  "trabajo-cola": "El trabajo volvió a la cola.",
+  "trabajo-listo": "Trabajo listo. Se descontaron los gramos.",
+  "trabajo-listo-stock": "Trabajo listo. La pieza entró al stock.",
+  "trabajo-fallido": "Trabajo fallido. Se descontó lo perdido.",
+  "trabajo-eliminado": "Trabajo quitado de la cola.",
 } as const;
 
 type AvisoSimple = keyof typeof MENSAJE;

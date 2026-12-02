@@ -238,3 +238,81 @@ export const ubicacionesComponente = pgTable(
     check("ubicaciones_componente_cantidad_ck", sql`${table.cantidad} > 0`),
   ],
 );
+
+/** Bobina de filamento. Los pesos van en gramos, con decimales. */
+export const bobinas = pgTable(
+  "bobinas",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    marca: text("marca").notNull(),
+    material: text("material").notNull(),
+    color: text("color").notNull(),
+    diametroMm: numeric("diametro_mm", { precision: 4, scale: 2 }).notNull().default("1.75"),
+    pesoNetoInicialG: numeric("peso_neto_inicial_g", { precision: 10, scale: 2 }).notNull(),
+    pesoVacioG: numeric("peso_vacio_g", { precision: 10, scale: 2 }),
+    pesoRestanteG: numeric("peso_restante_g", { precision: 10, scale: 2 }).notNull(),
+    precioArs: numeric("precio_ars", { precision: 12, scale: 2 }),
+    almacenId: uuid("almacen_id").references(() => almacenes.id, { onDelete: "set null" }),
+    url: text("url"),
+    fotoUrl: text("foto_url"),
+    notas: text("notas"),
+    umbralAlertaG: numeric("umbral_alerta_g", { precision: 10, scale: 2 }).notNull().default("50.00"),
+    estado: text("estado").notNull().default("activa"),
+    ...timestamps(),
+  },
+  (table) => [
+    index("bobinas_estado_idx").on(table.estado),
+    index("bobinas_material_idx").on(table.material),
+    index("bobinas_almacen_idx").on(table.almacenId),
+    check("bobinas_diametro_ck", sql`${table.diametroMm} > 0 and ${table.diametroMm} <= 5`),
+    check(
+      "bobinas_pesos_ck",
+      sql`${table.pesoNetoInicialG} > 0 and ${table.pesoRestanteG} >= 0 and (${table.pesoVacioG} is null or ${table.pesoVacioG} >= 0) and ${table.umbralAlertaG} >= 0`,
+    ),
+    check(
+      "bobinas_precio_ck",
+      sql`${table.precioArs} is null or ${table.precioArs} >= 0`,
+    ),
+    check(
+      "bobinas_estado_ck",
+      sql`${table.estado} in ('activa', 'agotada', 'archivada')`,
+    ),
+  ],
+);
+
+/** Trabajo de impresión. Los gramos se descuentan al marcarlo listo o fallido. */
+export const trabajosImpresion = pgTable(
+  "trabajos_impresion",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    nombre: text("nombre").notNull(),
+    bobinaId: uuid("bobina_id")
+      .notNull()
+      .references(() => bobinas.id, { onDelete: "restrict" }),
+    proyectoId: uuid("proyecto_id").references(() => proyectos.id, { onDelete: "set null" }),
+    gramosUsados: numeric("gramos_usados", { precision: 10, scale: 2 }).notNull().default("0"),
+    costoArs: numeric("costo_ars", { precision: 12, scale: 2 }),
+    estado: text("estado").notNull().default("en_cola"),
+    componenteId: uuid("componente_id").references(() => componentes.id, { onDelete: "set null" }),
+    cantidadPiezas: integer("cantidad_piezas").notNull().default(1),
+    stlUrl: text("stl_url"),
+    notas: text("notas"),
+    ...timestamps(),
+  },
+  (table) => [
+    index("trabajos_impresion_bobina_idx").on(table.bobinaId),
+    index("trabajos_impresion_estado_idx").on(table.estado),
+    index("trabajos_impresion_proyecto_idx").on(table.proyectoId),
+    index("trabajos_impresion_componente_idx").on(table.componenteId),
+    check("trabajos_impresion_gramos_ck", sql`${table.gramosUsados} >= 0`),
+    check("trabajos_impresion_piezas_ck", sql`${table.cantidadPiezas} >= 1`),
+    check(
+      "trabajos_impresion_costo_ck",
+      sql`${table.costoArs} is null or ${table.costoArs} >= 0`,
+    ),
+    check(
+      "trabajos_impresion_estado_ck",
+      sql`${table.estado} in ('en_cola', 'imprimiendo', 'listo', 'fallido')`,
+    ),
+  ],
+);

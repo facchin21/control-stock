@@ -7,6 +7,7 @@ import { quietButtonClass } from "@/lib/styles";
 const enlaces = [
   { href: "/componentes", label: "Componentes" },
   { href: "/almacenes", label: "Almacenes" },
+  { href: "/impresion", label: "Impresión" },
   { href: "/reposicion", label: "Reposición" },
   { href: "/proyectos", label: "Proyectos" },
   { href: "/movimientos", label: "Movimientos" },

@@ -7,6 +7,7 @@ export const CATEGORIAS_SUGERIDAS = [
   "microcontrolador",
   "modulo",
   "pasivo",
+  "pieza_impresa",
   "sensor",
 ] as const;
 
