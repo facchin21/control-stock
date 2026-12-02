@@ -7,6 +7,7 @@ import { StockStepper } from "@/components/stock-stepper";
 import { CodigosUbicacion } from "@/components/ubicacion-marca";
 import { subtotal } from "@/lib/costos";
 import { enlaceSeguro, formatArs, formatCantidad, textoListado } from "@/lib/format";
+import { disponibleDe } from "@/lib/reserva";
 import { estaBajoMinimo } from "@/lib/reposicion";
 import { listHref } from "@/lib/search";
 import { quietButtonClass, secondaryButtonClass } from "@/lib/styles";
@@ -24,6 +25,7 @@ export function ComponenteList({
   categoria,
   estado,
   bajo,
+  libre,
   almacen,
   ubicacion,
   volver,
@@ -39,13 +41,14 @@ export function ComponenteList({
   categoria: string;
   estado: string;
   bajo: boolean;
+  libre: boolean;
   almacen: string;
   ubicacion: string;
   volver: string;
 }) {
-  const filtered = Boolean(q || categoria || estado || bajo || almacen || ubicacion);
+  const filtered = Boolean(q || categoria || estado || bajo || libre || almacen || ubicacion);
   const pageCount = Math.max(1, Math.ceil(matched / pageSize));
-  const filters = { q, categoria, estado, bajo, almacen, ubicacion };
+  const filters = { q, categoria, estado, bajo, libre, almacen, ubicacion };
 
   return (
     <div className="space-y-4">
@@ -54,6 +57,7 @@ export function ComponenteList({
         categoria={categoria}
         estado={estado}
         bajo={bajo}
+        libre={libre}
         categorias={categorias}
         almacenes={almacenes}
         almacen={almacen}
@@ -73,7 +77,7 @@ export function ComponenteList({
         <EmptyState
           filtered={filtered}
           total={total}
-          soloBajo={bajo && !q && !categoria && !estado && !almacen && !ubicacion}
+          soloBajo={bajo && !libre && !q && !categoria && !estado && !almacen && !ubicacion}
         />
       ) : (
         <>
@@ -271,6 +275,11 @@ function Cantidad({ item }: { item: ComponenteListItem }) {
       {formatCantidad(item.cantidad)}
       {bajo ? (
         <span className="ml-2 whitespace-nowrap font-sans text-xs font-medium text-danger-text">Bajo mínimo</span>
+      ) : null}
+      {item.reservado > 0 ? (
+        <span className="ml-2 whitespace-nowrap font-sans text-xs text-muted">
+          libre {formatCantidad(disponibleDe(item.cantidad, item.reservado))}
+        </span>
       ) : null}
     </span>
   );

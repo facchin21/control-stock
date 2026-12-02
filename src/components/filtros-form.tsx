@@ -9,6 +9,7 @@ export function FiltrosForm({
   categoria,
   estado,
   bajo,
+  libre,
   categorias,
   almacenes,
   almacen,
@@ -18,16 +19,17 @@ export function FiltrosForm({
   categoria: string;
   estado: string;
   bajo: boolean;
+  libre: boolean;
   categorias: string[];
   almacenes: { id: string; codigo: string; nombre: string }[];
   almacen: string;
   ubicacion: string;
 }) {
-  const active = Boolean(q || categoria || estado || bajo || almacen || ubicacion);
+  const active = Boolean(q || categoria || estado || bajo || libre || almacen || ubicacion);
 
   return (
     <form
-      key={`${q}|${categoria}|${estado}|${bajo ? "1" : "0"}|${almacen}|${ubicacion}`}
+      key={`${q}|${categoria}|${estado}|${bajo ? "1" : "0"}|${libre ? "0" : "1"}|${almacen}|${ubicacion}`}
       action="/componentes"
       method="get"
       className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3"
@@ -116,6 +118,17 @@ export function FiltrosForm({
           onChange={(event) => event.currentTarget.form?.requestSubmit()}
         />
         Por debajo del mínimo
+      </label>
+      <label className="flex min-h-11 items-center gap-3 rounded-2xl border border-line bg-surface px-3 text-sm sm:col-span-2 lg:col-span-3">
+        <input
+          type="checkbox"
+          name="libre"
+          value="0"
+          defaultChecked={libre}
+          className="h-5 w-5 accent-accent"
+          onChange={(event) => event.currentTarget.form?.requestSubmit()}
+        />
+        Sin disponible
       </label>
     </form>
   );

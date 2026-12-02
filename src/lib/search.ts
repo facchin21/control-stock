@@ -20,6 +20,7 @@ export function listHref(input: {
   categoria?: string;
   estado?: string;
   bajo?: boolean;
+  libre?: boolean;
   almacen?: string;
   ubicacion?: string;
   page?: number;
@@ -29,6 +30,7 @@ export function listHref(input: {
   if (input.categoria) params.set("categoria", input.categoria);
   if (input.estado) params.set("estado", input.estado);
   if (input.bajo) params.set("bajo", "1");
+  if (input.libre) params.set("libre", "0");
   if (input.almacen) params.set("almacen", input.almacen);
   if (input.ubicacion) params.set("ubicacion", input.ubicacion);
   if (input.page && input.page > 1) params.set("pagina", String(input.page));
