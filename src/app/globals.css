@@ -173,3 +173,50 @@ dialog.componente-dialog::backdrop {
   font-size: 0.875rem;
   line-height: 1.4;
 }
+
+.etiqueta {
+  border: 1px solid #d4d4d8;
+  border-radius: 1.5rem;
+  background: #fff;
+  color: #0a0a0a;
+  padding: 1.5rem;
+}
+
+.etiqueta-qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media print {
+  header,
+  .no-print,
+  .skip-link,
+  [data-sonner-toaster] {
+    display: none !important;
+  }
+
+  html,
+  body,
+  main {
+    background: #fff !important;
+    color: #0a0a0a !important;
+  }
+
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  .etiqueta {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    max-width: none;
+    padding: 0;
+  }
+
+  @page {
+    margin: 12mm;
+  }
+}

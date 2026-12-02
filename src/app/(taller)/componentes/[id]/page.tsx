@@ -7,8 +7,11 @@ import { EstadoBadge } from "@/components/estado-badge";
 import { EstadoProyectoBadge } from "@/components/estado-proyecto-badge";
 import { FormFallback } from "@/components/fallbacks";
 import { PageHeader } from "@/components/page-header";
+import { BannerUbicacion, CodigosUbicacion } from "@/components/ubicacion-marca";
+import { UbicacionesForm } from "@/components/ubicaciones-form";
 import { enlaceSeguro, formatArs, formatCantidad } from "@/lib/format";
 import { primaryButtonClass, secondaryButtonClass, stackActionsClass } from "@/lib/styles";
+import { lineasDeComponente, listDestinos } from "@/server/almacenes";
 import { getComponente } from "@/server/componentes";
 import { usosDeComponente } from "@/server/proyectos";
 
@@ -26,7 +29,12 @@ export default function ComponentePage({ params }: { params: Promise<{ id: strin
 
 async function Ficha({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [row, usos] = await Promise.all([getComponente(id), usosDeComponente(id)]);
+  const [row, usos, lineas, destinos] = await Promise.all([
+    getComponente(id),
+    usosDeComponente(id),
+    lineasDeComponente(id),
+    listDestinos(),
+  ]);
   if (!row) notFound();
   const publicacion = enlaceSeguro(row.url);
 
@@ -46,6 +54,16 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
             <Dato etiqueta="Stock mínimo" valor={formatCantidad(row.stockMinimo)} mono />
             <Dato etiqueta="Precio unitario" valor={formatArs(row.precioUnitarioArs)} mono />
             <Dato etiqueta="Vendedor" valor={row.vendedor || "—"} />
+            <div className="sm:col-span-2">
+              <dt className="text-xs text-muted">Lugar</dt>
+              <dd className="mt-1">
+                {lineas.length === 0 && row.cantidad === 0 ? (
+                  "—"
+                ) : (
+                  <CodigosUbicacion ubicaciones={lineas} stock={row.cantidad} compacto={false} aviso={false} />
+                )}
+              </dd>
+            </div>
             <div className="sm:col-span-2">
               <dt className="text-xs text-muted">Publicación</dt>
               <dd className="mt-1 text-sm">
@@ -77,6 +95,18 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
           </div>
         </div>
       </div>
+      <section aria-labelledby="titulo-lugar" className="space-y-3 rounded-3xl border border-line bg-surface p-4 shadow-card sm:p-6">
+        <div className="space-y-1">
+          <h2 id="titulo-lugar" className="text-lg font-semibold">
+            Dónde está
+          </h2>
+          <p className="text-sm text-muted">
+            Asigná cada cantidad a un compartimento. Si no cierra con el stock, queda el aviso y el stock no se toca.
+          </p>
+        </div>
+        <BannerUbicacion stock={row.cantidad} cantidades={lineas.map((linea) => linea.cantidad)} />
+        <UbicacionesForm componenteId={row.id} lineas={lineas} destinos={destinos} />
+      </section>
       <section aria-labelledby="titulo-proyectos" className="space-y-3">
         <div className="space-y-1">
           <h2 id="titulo-proyectos" className="text-lg font-semibold">

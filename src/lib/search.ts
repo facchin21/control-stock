@@ -19,12 +19,16 @@ export function listHref(input: {
   q?: string;
   categoria?: string;
   estado?: string;
+  almacen?: string;
+  ubicacion?: string;
   page?: number;
 }): string {
   const params = new URLSearchParams();
   if (input.q) params.set("q", input.q);
   if (input.categoria) params.set("categoria", input.categoria);
   if (input.estado) params.set("estado", input.estado);
+  if (input.almacen) params.set("almacen", input.almacen);
+  if (input.ubicacion) params.set("ubicacion", input.ubicacion);
   if (input.page && input.page > 1) params.set("pagina", String(input.page));
   const query = params.toString();
   return query ? `/componentes?${query}` : "/componentes";

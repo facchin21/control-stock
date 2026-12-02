@@ -21,6 +21,16 @@ test("un alta, una edición, una baja y el logout tienen texto propio", () => {
     leerAviso(`proyecto-sugerido.${id}`)?.message,
     "Proyecto creado en planificado. El stock no cambió.",
   );
+  assert.equal(leerAviso(`almacen-creado.${id}`)?.message, "Almacén creado.");
+  assert.equal(leerAviso(`ubicacion.${id}`)?.message, "Ubicación guardada. El stock no cambió.");
+  assert.equal(
+    leerAviso(`ubicacion-sin.${id}`)?.message,
+    "Ubicación guardada. Queda cantidad sin ubicar. El stock no cambió.",
+  );
+  assert.equal(
+    leerAviso(`ubicacion-exceso.${id}`)?.message,
+    "Ubicación guardada. Las ubicaciones superan el stock, que no se modificó.",
+  );
 });
 
 test("el movimiento dice el tipo y el stock nuevo", () => {

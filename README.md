@@ -2,7 +2,7 @@
 
 Inventario personal de componentes electrónicos (ESP32, Arduino y el banco de trabajo). Un solo usuario, en español (es-AR).
 
-Incluye el login, el alta, baja y modificación de componentes, los movimientos de stock, los proyectos que consumen ese stock y sugerencias de proyectos a partir del inventario. La tabla de ubicaciones queda para el lugar físico.
+Incluye el login, el alta, baja y modificación de componentes, los movimientos de stock, los proyectos que consumen ese stock, sugerencias de proyectos a partir del inventario y los almacenes físicos (tuppers, cajas y cajones). La tabla vieja `ubicaciones` queda sin uso en la interfaz.
 
 ## Stack
 
@@ -91,7 +91,7 @@ Si ya hay componentes, la semilla no pisa nada. Para volver a cargar y vaciar pr
 npx tsx scripts/seed.ts --force
 ```
 
-`--force` borra también el historial de movimientos. No borra ubicaciones.
+`--force` borra también el historial de movimientos y las cantidades guardadas en compartimentos. No borra los almacenes ni la tabla vieja `ubicaciones`.
 
 ## Desarrollo
 
@@ -246,7 +246,7 @@ Sin `OPENAI_API_KEY` la página lo dice y no muestra el botón. El modelo por de
 
 ### Migración
 
-**Hay que correr la migración `0003` en producción antes de desplegar.** `0002_proyectos_estado_notas` ya está aplicada. La nueva es `drizzle/0003_sugerencias.sql`: crea `sugerencias_generaciones`.
+`0003_sugerencias` ya está aplicada. Crea `sugerencias_generaciones`.
 
 ```bash
 DATABASE_URL_UNPOOLED="postgresql://...sin-pooler..." npm run db:migrate
@@ -254,19 +254,42 @@ DATABASE_URL_UNPOOLED="postgresql://...sin-pooler..." npm run db:migrate
 
 El build de Vercel no migra solo. Si el código llega antes que esta tabla, la página de sugerencias falla.
 
+## Almacenes
+
+El lugar físico es un almacén (tupper, caja o cajón) con un número propio, `T-01`, `T-02`, y compartimentos numerados del 1 en adelante. Un componente puede estar en varios compartimentos, con una cantidad en cada uno (`ubicaciones_componente`).
+
+La suma se compara con el stock. Si faltan unidades por ubicar, o si las ubicaciones suman más que el stock, la ficha y la grilla lo avisan. Guardar un lugar no modifica el stock: eso sigue siendo un movimiento.
+
+En la barra, el buscador de código acepta `T-03` o `T-03/5` y abre ese almacén (y resalta el compartimento). La lista de componentes filtra por almacén y por «sin ubicar». Cada almacén tiene una etiqueta para imprimir, con el número grande y un QR que abre su URL.
+
+No se puede borrar un almacén que todavía tiene componentes. Los números no se reutilizan.
+
+### Migración
+
+**Hay que correr la migración `0004` en producción antes de desplegar este código.** `0003_sugerencias` ya está aplicada. La nueva es `drizzle/0004_almacenes.sql`: crea `almacenes`, `compartimentos` y `ubicaciones_componente`.
+
+```bash
+DATABASE_URL_UNPOOLED="postgresql://...sin-pooler..." npm run db:migrate
+```
+
+El build de Vercel no migra solo. Si el código llega antes que estas tablas, Almacenes falla.
+
 ## Modelo
 
 | Tabla | Uso ahora | Más adelante |
 | --- | --- | --- |
 | `componentes` | ABM y foto (`imagen_url`, opcional). Estado `en_stock`, `pendiente` o `descartado` | alertas de stock mínimo |
-| `ubicaciones` | solo tabla (`caja` o `cajon`, con padre opcional) | lugar físico |
+| `almacenes` | tupper, caja o cajón. Número `T-01` autogenerado, nombre, color y foto opcionales | — |
+| `compartimentos` | espacios `1..N` de un almacén, con etiqueta opcional | — |
+| `ubicaciones_componente` | cantidad de un componente en un compartimento. No mueve el stock | — |
+| `ubicaciones` | tabla vieja, sin uso en la interfaz (`caja` o `cajon`, con padre opcional) | — |
 | `proyectos` | ABM. Estado `planificado`, `en_armado` o `terminado`, con notas | — |
 | `asignaciones` | plan del proyecto (cantidad). No descuenta stock | — |
 | `movimientos` | historial. Un egreso o un ingreso puede apuntar a un proyecto | — |
 | `sugerencias_generaciones` | última tanda de ideas y el cupo del día. No mueve stock | — |
 
-Borrar un componente borra sus asignaciones. Si tiene movimientos, el borrado se rechaza para no perder el historial.
+Borrar un componente borra sus asignaciones y sus lugares. Si tiene movimientos, el borrado se rechaza para no perder el historial. Borrar un almacén se rechaza si algún compartimento tiene componentes.
 
 ## Próximos pasos
 
-Alertas de stock mínimo, importar compras de Mercado Libre y ubicación física.
+Alertas de stock mínimo e importar compras de Mercado Libre.

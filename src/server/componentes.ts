@@ -3,11 +3,13 @@ import { cacheLife, cacheTag } from "next/cache";
 import { and, asc, eq, exists, ilike, or, sql, type SQL } from "drizzle-orm";
 import { requireUser } from "@/lib/auth";
 import { getDb } from "@/db";
-import { asignaciones, componentes, proyectos } from "@/db/schema";
+import { asignaciones, compartimentos, componentes, proyectos, ubicacionesComponente } from "@/db/schema";
+import type { UbicacionVisible } from "@/lib/almacenes";
 import { isEstadoComponente, type EstadoComponente } from "@/lib/estados";
 import { clampPage, pageNumber } from "@/lib/search";
-import { COMPONENTES_TAG, PROYECTOS_TAG } from "@/lib/tags";
+import { ALMACENES_TAG, COMPONENTES_TAG, PROYECTOS_TAG } from "@/lib/tags";
 import { isUuid } from "@/lib/validators";
+import { mapaUbicaciones } from "@/server/almacenes";
 
 export { COMPONENTES_TAG };
 export const PAGE_SIZE = 50;
@@ -25,15 +27,18 @@ export type ComponenteListItem = {
   imagenUrl: string | null;
   estado: EstadoComponente;
   proyectos: { id: string; nombre: string }[];
+  ubicaciones: UbicacionVisible[];
 };
 
-export type ComponenteDetalle = Omit<ComponenteListItem, "proyectos">;
+export type ComponenteDetalle = Omit<ComponenteListItem, "proyectos" | "ubicaciones">;
 
 type ListFilters = {
   q?: string;
   categoria?: string;
   estado?: string;
   pagina?: string;
+  almacen?: string;
+  ubicacion?: string;
 };
 
 type NormalizedFilters = {
@@ -41,6 +46,8 @@ type NormalizedFilters = {
   categoria: string;
   estado: EstadoComponente | "";
   requestedPage: number;
+  almacen: string;
+  sinUbicar: boolean;
 };
 
 export async function listComponentes(filters: ListFilters): Promise<{
@@ -57,7 +64,7 @@ export async function listComponentes(filters: ListFilters): Promise<{
 
 async function loadComponentes(filters: NormalizedFilters) {
   "use cache: private";
-  cacheTag(COMPONENTES_TAG, PROYECTOS_TAG);
+  cacheTag(COMPONENTES_TAG, PROYECTOS_TAG, ALMACENES_TAG);
   // 30s en el cliente: volver al mismo listado no dispara otra función.
   // No se guarda en una caché compartida de Vercel (eso sería de pago).
   cacheLife({ stale: 30, revalidate: 30, expire: 60 });
@@ -86,7 +93,7 @@ async function loadComponentes(filters: NormalizedFilters) {
       : await selectPage(db, where, (page - 1) * PAGE_SIZE);
 
   return {
-    items: groupRows(rows),
+    items: await conUbicaciones(groupRows(rows)),
     total,
     matched,
     page,
@@ -150,6 +157,8 @@ function normalize(filters: ListFilters): NormalizedFilters {
     categoria: filters.categoria?.trim() ?? "",
     estado,
     requestedPage: pageNumber(filters.pagina?.trim() ?? ""),
+    almacen: filters.almacen && isUuid(filters.almacen) ? filters.almacen : "",
+    sinUbicar: filters.ubicacion === "sin",
   };
 }
 
@@ -178,7 +187,35 @@ function listWhere(
   }
   if (filters.categoria) conditions.push(eq(componentes.categoria, filters.categoria));
   if (filters.estado) conditions.push(eq(componentes.estado, filters.estado));
+  if (filters.almacen) {
+    conditions.push(
+      exists(
+        db
+          .select({ id: ubicacionesComponente.componenteId })
+          .from(ubicacionesComponente)
+          .innerJoin(compartimentos, eq(compartimentos.id, ubicacionesComponente.compartimentoId))
+          .where(
+            and(
+              eq(ubicacionesComponente.componenteId, componentes.id),
+              eq(compartimentos.almacenId, filters.almacen),
+            ),
+          ),
+      ),
+    );
+  }
+  if (filters.sinUbicar) {
+    conditions.push(sql`${componentes.cantidad} > coalesce((
+      select sum(${ubicacionesComponente.cantidad})::int
+      from ${ubicacionesComponente}
+      where ${ubicacionesComponente.componenteId} = ${componentes.id}
+    ), 0)`);
+  }
   return conditions.length > 0 ? and(...conditions) : undefined;
+}
+
+async function conUbicaciones(items: ComponenteListItem[]): Promise<ComponenteListItem[]> {
+  const mapa = await mapaUbicaciones(items.map((item) => item.id));
+  return items.map((item) => ({ ...item, ubicaciones: mapa.get(item.id) ?? [] }));
 }
 
 function selectPage(db: ReturnType<typeof getDb>, where: SQL | undefined, offset: number) {
@@ -236,6 +273,7 @@ function groupRows(
         imagenUrl: row.imagenUrl,
         estado: row.estado,
         proyectos: proyecto ? [proyecto] : [],
+        ubicaciones: [],
       });
       continue;
     }

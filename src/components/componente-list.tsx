@@ -4,6 +4,7 @@ import { DeleteComponenteButton } from "@/components/delete-componente-button";
 import { EstadoBadge } from "@/components/estado-badge";
 import { FiltrosForm } from "@/components/filtros-form";
 import { StockStepper } from "@/components/stock-stepper";
+import { CodigosUbicacion } from "@/components/ubicacion-marca";
 import { enlaceSeguro, formatArs, formatCantidad, textoListado } from "@/lib/format";
 import { listHref } from "@/lib/search";
 import { quietButtonClass, secondaryButtonClass } from "@/lib/styles";
@@ -16,9 +17,12 @@ export function ComponenteList({
   page,
   pageSize,
   categorias,
+  almacenes,
   q,
   categoria,
   estado,
+  almacen,
+  ubicacion,
   volver,
 }: {
   items: ComponenteListItem[];
@@ -27,18 +31,29 @@ export function ComponenteList({
   page: number;
   pageSize: number;
   categorias: string[];
+  almacenes: { id: string; codigo: string; nombre: string }[];
   q: string;
   categoria: string;
   estado: string;
+  almacen: string;
+  ubicacion: string;
   volver: string;
 }) {
-  const filtered = Boolean(q || categoria || estado);
+  const filtered = Boolean(q || categoria || estado || almacen || ubicacion);
   const pageCount = Math.max(1, Math.ceil(matched / pageSize));
-  const filters = { q, categoria, estado };
+  const filters = { q, categoria, estado, almacen, ubicacion };
 
   return (
     <div className="space-y-4">
-      <FiltrosForm q={q} categoria={categoria} estado={estado} categorias={categorias} />
+      <FiltrosForm
+        q={q}
+        categoria={categoria}
+        estado={estado}
+        categorias={categorias}
+        almacenes={almacenes}
+        almacen={almacen}
+        ubicacion={ubicacion}
+      />
       <p className="text-sm text-muted">
         {textoListado({
           shown: items.length,
@@ -192,6 +207,7 @@ function ItemTitle({ item }: { item: ComponenteListItem }) {
             {item.nombre}
           </Link>
         </p>
+        <CodigosUbicacion ubicaciones={item.ubicaciones} stock={item.cantidad} />
         <p className="text-xs leading-5 text-muted">
           {item.proyectos.length > 0 ? (
             <>

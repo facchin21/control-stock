@@ -25,6 +25,12 @@ const MENSAJE = {
   devuelto: "Las unidades volvieron al stock.",
   sugerencias: "Listo. Mirá las ideas. El stock no cambió.",
   "proyecto-sugerido": "Proyecto creado en planificado. El stock no cambió.",
+  "almacen-creado": "Almacén creado.",
+  "almacen-actualizado": "Almacén actualizado.",
+  "almacen-eliminado": "Almacén eliminado.",
+  ubicacion: "Ubicación guardada. El stock no cambió.",
+  "ubicacion-sin": "Ubicación guardada. Queda cantidad sin ubicar. El stock no cambió.",
+  "ubicacion-exceso": "Ubicación guardada. Las ubicaciones superan el stock, que no se modificó.",
 } as const;
 
 type AvisoSimple = keyof typeof MENSAJE;

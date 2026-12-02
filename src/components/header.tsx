@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { BusquedaCodigo } from "@/components/busqueda-codigo";
 import { Marca } from "@/components/marca";
 import { NavEstatica, NavPrincipal } from "@/components/nav-principal";
 import { requireUser } from "@/lib/auth";
@@ -8,7 +9,7 @@ import { logout } from "@/server/actions";
 
 export function Header() {
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-bg/90 backdrop-blur">
+    <header className="sticky top-0 z-20 border-b border-line bg-bg/90 backdrop-blur print:hidden">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 sm:gap-x-4 sm:px-6">
         <Link
           href="/componentes"
@@ -29,6 +30,9 @@ export function Header() {
           <Suspense fallback={<NavEstatica />}>
             <NavPrincipal />
           </Suspense>
+        </div>
+        <div className="order-4 w-full min-w-0">
+          <BusquedaCodigo />
         </div>
       </div>
     </header>
