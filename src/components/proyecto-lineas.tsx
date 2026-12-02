@@ -7,6 +7,7 @@ import { EstadoBadge } from "@/components/estado-badge";
 import { useAvisoError } from "@/components/use-aviso-error";
 import { subtotal } from "@/lib/costos";
 import { formatCantidad } from "@/lib/format";
+import { disponibleDe, otraReservaCompite } from "@/lib/reserva";
 import type { ArmarState, FaltaStock, LineaState } from "@/lib/proyectos";
 import { fieldClass, primaryButtonClass, quietDangerClass, secondaryButtonClass } from "@/lib/styles";
 import type { LineaVista } from "@/server/proyectos";
@@ -83,6 +84,12 @@ export function ArmarForm({
 
 export function LineaProyecto({ proyectoId, linea }: { proyectoId: string; linea: LineaVista }) {
   const faltaStock = linea.faltante > linea.disponible;
+  const reservadoOtros = Math.max(0, linea.reservado - linea.faltante);
+  const compite = otraReservaCompite({
+    stock: linea.disponible,
+    faltante: linea.faltante,
+    reservadoOtros,
+  });
 
   return (
     <article className="space-y-4 rounded-3xl border border-line bg-surface p-4 shadow-card">
@@ -116,6 +123,12 @@ export function LineaProyecto({ proyectoId, linea }: { proyectoId: string; linea
       <CostoLinea linea={linea} />
       {faltaStock ? (
         <p className="text-sm text-danger-text">No alcanza el stock para armar esta línea.</p>
+      ) : null}
+      {compite ? (
+        <p className="text-sm text-danger-text">
+          Otro plan también lo reserva. Libre quedan {formatCantidad(disponibleDe(linea.disponible, linea.reservado))}.
+          Armar no se bloquea.
+        </p>
       ) : null}
       <div className="flex flex-col gap-3 border-t border-line pt-3 lg:flex-row lg:flex-wrap lg:items-end">
         <CantidadForm proyectoId={proyectoId} linea={linea} />

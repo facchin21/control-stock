@@ -12,6 +12,7 @@ import { ConteoComponente } from "@/components/conteo-componente";
 import { UbicacionesForm } from "@/components/ubicaciones-form";
 import { subtotal } from "@/lib/costos";
 import { enlaceSeguro, formatArs, formatCantidad } from "@/lib/format";
+import { disponibleDe } from "@/lib/reserva";
 import { cantidadAComprar, estaBajoMinimo } from "@/lib/reposicion";
 import { primaryButtonClass, secondaryButtonClass, stackActionsClass } from "@/lib/styles";
 import { lineasDeComponente, listDestinos } from "@/server/almacenes";
@@ -65,6 +66,8 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
           ) : null}
           <dl className="grid gap-4 rounded-3xl border border-line bg-surface p-4 shadow-card sm:grid-cols-2 sm:p-6">
             <Dato etiqueta="Cantidad" valor={formatCantidad(row.cantidad)} mono />
+            <Dato etiqueta="Reservado" valor={formatCantidad(row.reservado)} mono />
+            <Dato etiqueta="Disponible" valor={formatCantidad(disponibleDe(row.cantidad, row.reservado))} mono />
             <Dato etiqueta="Stock mínimo" valor={formatCantidad(row.stockMinimo)} mono />
             <Dato
               etiqueta="Precio unitario"

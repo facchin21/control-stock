@@ -25,6 +25,7 @@ import {
 import { requireUser } from "@/lib/auth";
 import { COMPONENTES_TAG, MOVIMIENTOS_TAG, PROYECTOS_TAG } from "@/lib/tags";
 import { isUuid } from "@/lib/validators";
+import { expresionReservado } from "@/server/reservas";
 
 export const BUSQUEDA_TOPE = 8;
 
@@ -63,6 +64,7 @@ export type LineaVista = {
   descontado: number;
   faltante: number;
   disponible: number;
+  reservado: number;
   precioUnitarioArs: string | null;
 };
 
@@ -435,6 +437,7 @@ async function loadLineas(id: string): Promise<LineaVista[]> {
         imagenUrl: componentes.imagenUrl,
         planificado: asignaciones.cantidad,
         disponible: componentes.cantidad,
+        reservado: expresionReservado(),
         precioUnitarioArs: componentes.precioUnitarioArs,
       })
       .from(asignaciones)
@@ -462,6 +465,7 @@ async function loadLineas(id: string): Promise<LineaVista[]> {
       descontado,
       faltante,
       disponible: fila.disponible,
+      reservado: fila.reservado,
       precioUnitarioArs: fila.precioUnitarioArs,
     };
   });

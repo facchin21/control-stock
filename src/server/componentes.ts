@@ -8,7 +8,8 @@ import { asignaciones, compartimentos, componentes, proyectos, ubicacionesCompon
 import type { UbicacionVisible } from "@/lib/almacenes";
 import { isEstadoComponente, type EstadoComponente } from "@/lib/estados";
 import { clampPage, pageNumber } from "@/lib/search";
-import { ALMACENES_TAG, COMPONENTES_TAG, PROYECTOS_TAG } from "@/lib/tags";
+import { ALMACENES_TAG, COMPONENTES_TAG, MOVIMIENTOS_TAG, PROYECTOS_TAG } from "@/lib/tags";
+import { expresionReservado } from "@/server/reservas";
 import { isUuid } from "@/lib/validators";
 import { mapaUbicaciones } from "@/server/almacenes";
 
@@ -30,6 +31,7 @@ export type ComponenteListItem = {
   encapsulado: string | null;
   sku: string | null;
   estado: EstadoComponente;
+  reservado: number;
   proyectos: { id: string; nombre: string }[];
   ubicaciones: UbicacionVisible[];
 };
@@ -41,6 +43,7 @@ type ListFilters = {
   categoria?: string;
   estado?: string;
   bajo?: string;
+  libre?: string;
   pagina?: string;
   almacen?: string;
   ubicacion?: string;
@@ -51,6 +54,7 @@ type NormalizedFilters = {
   categoria: string;
   estado: EstadoComponente | "";
   bajo: boolean;
+  sinLibre: boolean;
   requestedPage: number;
   almacen: string;
   sinUbicar: boolean;
@@ -70,7 +74,7 @@ export async function listComponentes(filters: ListFilters): Promise<{
 
 async function loadComponentes(filters: NormalizedFilters) {
   "use cache: private";
-  cacheTag(COMPONENTES_TAG, PROYECTOS_TAG, ALMACENES_TAG);
+  cacheTag(COMPONENTES_TAG, PROYECTOS_TAG, ALMACENES_TAG, MOVIMIENTOS_TAG);
   // 30s en el cliente: volver al mismo listado no dispara otra función.
   // No se guarda en una caché compartida de Vercel (eso sería de pago).
   cacheLife({ stale: 30, revalidate: 30, expire: 60 });
@@ -133,7 +137,7 @@ export async function getComponente(id: string): Promise<ComponenteDetalle | nul
 
 async function loadComponente(id: string): Promise<ComponenteDetalle | null> {
   "use cache: private";
-  cacheTag(COMPONENTES_TAG);
+  cacheTag(COMPONENTES_TAG, PROYECTOS_TAG, MOVIMIENTOS_TAG);
   cacheLife({ stale: 30, revalidate: 30, expire: 60 });
 
   const [row] = await getDb()
@@ -152,6 +156,7 @@ async function loadComponente(id: string): Promise<ComponenteDetalle | null> {
       encapsulado: componentes.encapsulado,
       sku: componentes.sku,
       estado: componentes.estado,
+      reservado: expresionReservado(),
     })
     .from(componentes)
     .where(eq(componentes.id, id))
@@ -166,6 +171,7 @@ function normalize(filters: ListFilters): NormalizedFilters {
     categoria: filters.categoria?.trim() ?? "",
     estado,
     bajo: filters.bajo === "1",
+    sinLibre: filters.libre === "0",
     requestedPage: pageNumber(filters.pagina?.trim() ?? ""),
     almacen: filters.almacen && isUuid(filters.almacen) ? filters.almacen : "",
     sinUbicar: filters.ubicacion === "sin",
@@ -224,6 +230,12 @@ function listWhere(
     const bajo = condicionReposicion();
     if (bajo) conditions.push(bajo);
   }
+  if (filters.sinLibre) {
+    const reservado = expresionReservado();
+    conditions.push(sql`${componentes.estado} <> 'descartado'`);
+    conditions.push(sql`${reservado} > 0`);
+    conditions.push(sql`${componentes.cantidad} <= ${reservado}`);
+  }
   return conditions.length > 0 ? and(...conditions) : undefined;
 }
 
@@ -258,6 +270,7 @@ function selectPage(db: ReturnType<typeof getDb>, where: SQL | undefined, offset
       encapsulado: componentes.encapsulado,
       sku: componentes.sku,
       estado: componentes.estado,
+      reservado: expresionReservado(),
       proyectoId: proyectos.id,
       proyectoNombre: proyectos.nombre,
     })
@@ -292,6 +305,7 @@ function groupRows(
         encapsulado: row.encapsulado,
         sku: row.sku,
         estado: row.estado,
+        reservado: row.reservado,
         proyectos: proyecto ? [proyecto] : [],
         ubicaciones: [],
       });
