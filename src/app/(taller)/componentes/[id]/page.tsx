@@ -83,6 +83,25 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
                 )}
               </dd>
             </div>
+            <Dato etiqueta="Encapsulado" valor={row.encapsulado || "—"} />
+            <Dato etiqueta="Código" valor={row.sku || "—"} />
+            <div className="sm:col-span-2">
+              <dt className="text-xs text-muted">Ficha técnica</dt>
+              <dd className="mt-1 text-sm">
+                {enlaceSeguro(row.datasheetUrl) ? (
+                  <a
+                    href={enlaceSeguro(row.datasheetUrl) ?? undefined}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-medium text-accent underline-offset-2 hover:underline"
+                  >
+                    Abrir ficha técnica
+                  </a>
+                ) : (
+                  "—"
+                )}
+              </dd>
+            </div>
             <div className="sm:col-span-2">
               <dt className="text-xs text-muted">Publicación</dt>
               <dd className="mt-1 text-sm">

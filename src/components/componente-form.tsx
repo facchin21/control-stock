@@ -240,6 +240,51 @@ export function ComponenteForm({
             className={fieldClass}
           />
         </Field>
+        <Field id="datasheetUrl" label="Ficha técnica" error={errors.datasheetUrl} hint="Enlace http(s). No se adjunta el PDF." className="sm:col-span-2">
+          <input
+            id="datasheetUrl"
+            name="datasheetUrl"
+            type="url"
+            inputMode="url"
+            value={values.datasheetUrl}
+            onChange={update("datasheetUrl")}
+            placeholder="https://"
+            aria-invalid={Boolean(errors.datasheetUrl)}
+            aria-describedby={describedBy("datasheetUrl", true, errors.datasheetUrl)}
+            className={fieldClass}
+          />
+        </Field>
+        <Field id="encapsulado" label="Encapsulado" error={errors.encapsulado} hint="Por ejemplo DIP-8, TO-220 o módulo.">
+          <input
+            id="encapsulado"
+            name="encapsulado"
+            type="text"
+            value={values.encapsulado}
+            onChange={update("encapsulado")}
+            list="encapsulados"
+            maxLength={80}
+            aria-invalid={Boolean(errors.encapsulado)}
+            aria-describedby={describedBy("encapsulado", true, errors.encapsulado)}
+            className={fieldClass}
+          />
+          <datalist id="encapsulados">
+            {["DIP-8", "SOP-8", "SOT-23", "TO-220", "TO-92", "QFN", "axial", "módulo"].map((item) => (
+              <option key={item} value={item} />
+            ))}
+          </datalist>
+        </Field>
+        <Field id="sku" label="Código" error={errors.sku} hint="SKU o código interno. Opcional.">
+          <input
+            id="sku"
+            name="sku"
+            type="text"
+            value={values.sku}
+            onChange={update("sku")}
+            maxLength={80}
+            aria-invalid={Boolean(errors.sku)}
+            className={fieldClass}
+          />
+        </Field>
         <Field id="url" label="Enlace" error={errors.url} className="sm:col-span-2">
           <input
             id="url"

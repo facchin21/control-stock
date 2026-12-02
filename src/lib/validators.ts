@@ -11,6 +11,9 @@ export type ComponenteFormValues = {
   vendedor: string;
   url: string;
   imagenUrl: string;
+  datasheetUrl: string;
+  encapsulado: string;
+  sku: string;
   estado: string;
 };
 
@@ -24,6 +27,9 @@ export type ComponenteInput = {
   vendedor: string | null;
   url: string | null;
   imagenUrl: string | null;
+  datasheetUrl: string | null;
+  encapsulado: string | null;
+  sku: string | null;
   estado: EstadoComponente;
 };
 
@@ -47,6 +53,9 @@ export function emptyComponenteValues(): ComponenteFormValues {
     vendedor: "",
     url: "",
     imagenUrl: "",
+    datasheetUrl: "",
+    encapsulado: "",
+    sku: "",
     estado: "en_stock",
   };
 }
@@ -62,6 +71,9 @@ export function readComponenteForm(formData: FormData): ComponenteFormValues {
     vendedor: String(formData.get("vendedor") ?? ""),
     url: String(formData.get("url") ?? ""),
     imagenUrl: String(formData.get("imagenUrl") ?? ""),
+    datasheetUrl: String(formData.get("datasheetUrl") ?? ""),
+    encapsulado: String(formData.get("encapsulado") ?? ""),
+    sku: String(formData.get("sku") ?? ""),
     estado: String(formData.get("estado") ?? ""),
   };
 }
@@ -100,6 +112,15 @@ export function parseComponenteForm(formData: FormData):
   const url = parseUrl(values.url);
   if (!url.ok) fieldErrors.url = url.error;
 
+  const datasheet = parseUrl(values.datasheetUrl);
+  if (!datasheet.ok) fieldErrors.datasheetUrl = "La ficha técnica tiene que ser un enlace http:// o https://.";
+
+  const encapsulado = values.encapsulado.trim();
+  if (encapsulado.length > 80) fieldErrors.encapsulado = "El encapsulado es demasiado largo.";
+
+  const sku = values.sku.trim();
+  if (sku.length > 80) fieldErrors.sku = "El código es demasiado largo.";
+
   const foto = clasificarEnlaceFoto(values.imagenUrl);
   if (foto.tipo === "invalido") fieldErrors.imagenUrl = foto.mensaje;
   else if (foto.tipo === "publicacion") {
@@ -110,7 +131,14 @@ export function parseComponenteForm(formData: FormData):
     fieldErrors.estado = "Elegí un estado válido.";
   }
 
-  if (Object.keys(fieldErrors).length > 0 || !cantidad.ok || !stockMinimo.ok || !precio.ok || !url.ok) {
+  if (
+    Object.keys(fieldErrors).length > 0 ||
+    !cantidad.ok ||
+    !stockMinimo.ok ||
+    !precio.ok ||
+    !url.ok ||
+    !datasheet.ok
+  ) {
     return { ok: false, fieldErrors };
   }
 
@@ -130,6 +158,9 @@ export function parseComponenteForm(formData: FormData):
       vendedor: vendedor || null,
       url: url.value,
       imagenUrl: foto.tipo === "imagen" ? foto.url : null,
+      datasheetUrl: datasheet.value,
+      encapsulado: encapsulado || null,
+      sku: sku || null,
       estado: values.estado,
     },
   };

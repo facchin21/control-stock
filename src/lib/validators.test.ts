@@ -21,6 +21,20 @@ const valid = {
   estado: "en_stock",
 };
 
+test("la ficha técnica tiene que ser http y el encapsulado se guarda", () => {
+  const ok = parseComponenteForm(
+    form({ ...valid, datasheetUrl: "https://ejemplo.com/hoja.pdf", encapsulado: "TO-220", sku: "ESP32-S3" }),
+  );
+  assert.equal(ok.ok, true);
+  if (ok.ok) {
+    assert.equal(ok.data.datasheetUrl, "https://ejemplo.com/hoja.pdf");
+    assert.equal(ok.data.encapsulado, "TO-220");
+    assert.equal(ok.data.sku, "ESP32-S3");
+  }
+  const mala = parseComponenteForm(form({ ...valid, datasheetUrl: "ftp://ejemplo.com/hoja.pdf" }));
+  assert.equal(mala.ok, false);
+});
+
 test("acepta un componente válido y normaliza categoría y precio", () => {
   const parsed = parseComponenteForm(form(valid));
   assert.equal(parsed.ok, true);
