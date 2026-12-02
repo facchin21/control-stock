@@ -215,6 +215,7 @@ test("crear el proyecto deja un planificado con el BOM y sin descontar stock", (
     ],
     componentesFaltantes: ["caja impresa"],
     pasos: ["Conectar el sensor"],
+    impresion: null,
   };
   const plan = proyectoDesdeSugerencia({
     sugerencia,
@@ -269,6 +270,7 @@ test("la llamada a OpenAI va mockeada, con el modelo y el esquema, y no reintent
         ],
         componentesFaltantes: ["caja"],
         pasos: ["Conectar", "Leer"],
+        impresion: { material: "PLA", color: "negro", gramos: 18 },
       },
       {
         titulo: "Luz de aviso",
@@ -277,6 +279,7 @@ test("la llamada a OpenAI va mockeada, con el modelo y el esquema, y no reintent
         componentesUsados: [{ ref: "c3", cantidad: 2 }],
         componentesFaltantes: [],
         pasos: ["Elegir el pin"],
+        impresion: null,
       },
       {
         titulo: "Solo fantasía",
@@ -285,6 +288,7 @@ test("la llamada a OpenAI va mockeada, con el modelo y el esquema, y no reintent
         componentesUsados: [{ ref: "no", cantidad: 1 }],
         componentesFaltantes: ["todo"],
         pasos: ["Comprar"],
+        impresion: null,
       },
     ],
   };
@@ -346,4 +350,39 @@ test("la llamada a OpenAI va mockeada, con el modelo y el esquema, y no reintent
     false,
   );
   assert.equal(resultado.sugerencias[1]?.componentesUsados[0]?.componenteId, resistencia);
+  assert.deepEqual(resultado.sugerencias[0]?.impresion, { material: "PLA", color: "negro", gramos: 18 });
+});
+
+test("el disponible descuenta lo reservado y el bajo mínimo entra aunque no quede stock", () => {
+  const piezas = piezasParaSugerir(
+    [
+      pieza({
+        id: esp,
+        nombre: "ESP32-S3",
+        cantidad: 2,
+        estado: "en_stock",
+        reservado: 2,
+        stockMinimo: 1,
+      }),
+      pieza({
+        id: resistencia,
+        nombre: "Resistencia 10k",
+        cantidad: 0,
+        estado: "en_stock",
+        stockMinimo: 10,
+      }),
+    ],
+    false,
+  );
+  assert.equal(piezas.piezas.find((item) => item.id === esp)?.disponible, 0);
+  assert.equal(piezas.piezas.find((item) => item.id === resistencia)?.bajoMinimo, true);
+  const mensajes = armarMensajes({
+    piezas: piezas.piezas,
+    ganas: null,
+    recortado: false,
+    bobinas: [{ material: "PLA", color: "negro", restanteG: "320.00" }],
+  });
+  assert.match(mensajes.user, /PLA/);
+  assert.match(mensajes.user, /bajo_minimo/);
+  assert.match(mensajes.system, /no descuenta stock ni filamento/);
 });

@@ -76,7 +76,7 @@ export function SugerenciasPanel({ resumen }: { resumen: ResumenSugerencias }) {
               : `Hoy te quedan ${quedan} de ${resumen.maxPorDia}. El tope cuida el gasto de OpenAI.`}
           </p>
           <p className="text-xs leading-5 text-muted">
-            A OpenAI se manda el nombre, la categoría, la cantidad y el estado. No se manda el precio ni la clave.
+            A OpenAI se manda el nombre, la categoría, el disponible, si está bajo mínimo y el filamento que queda. No se manda el precio ni la clave.
           </p>
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -186,7 +186,15 @@ function Tarjeta({
               <li key={item}>{item}</li>
             ))}
           </ul>
+          <Link href="/reposicion" className="text-sm font-medium text-accent underline-offset-2 hover:underline">
+            Ver reposición
+          </Link>
         </div>
+      ) : null}
+      {sugerencia.impresion ? (
+        <p className="text-sm text-muted">
+          Impresión: {sugerencia.impresion.material} {sugerencia.impresion.color}, unos {sugerencia.impresion.gramos} g.
+        </p>
       ) : null}
       {sugerencia.pasos.length > 0 ? (
         <div className="space-y-2">

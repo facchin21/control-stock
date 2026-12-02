@@ -2,7 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { and, asc, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { getDb } from "@/db";
-import { asignaciones, componentes, proyectos, sugerenciasGeneraciones } from "@/db/schema";
+import { asignaciones, bobinas, componentes, proyectos, sugerenciasGeneraciones } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { formatFechaHora } from "@/lib/format";
 import { crearClienteSugerencias } from "@/lib/openai-sugerencias";
@@ -13,11 +13,13 @@ import {
   MAX_GENERACIONES_POR_DIA,
   modeloConfigurado,
   proyectoDesdeSugerencia,
+  type BobinaParaModelo,
   type PiezaEntrada,
   type ResumenSugerencias,
   type UltimaGeneracion,
 } from "@/lib/sugerencias";
 import { COMPONENTES_TAG, SUGERENCIAS_TAG } from "@/lib/tags";
+import { expresionReservado } from "@/server/reservas";
 import { isUuid } from "@/lib/validators";
 import { dbErrorInfo } from "@/server/proyectos";
 
@@ -49,12 +51,13 @@ export async function generarYGuardar(input: {
 
   const db = getDb();
   const desde = inicioDelDia(new Date());
-  const [conteo, piezas] = await Promise.all([
+  const [conteo, piezas, filamento] = await Promise.all([
     db
       .select({ total: sql<number>`count(*)::int` })
       .from(sugerenciasGeneraciones)
       .where(gte(sugerenciasGeneraciones.createdAt, desde)),
     leerPiezas(input.incluirPendientes),
+    leerBobinas(),
   ]);
 
   // Opcional. Si no está, el SDK usa la API oficial.
@@ -67,6 +70,7 @@ export async function generarYGuardar(input: {
       ganas: input.ganas,
       modelo: modeloConfigurado(process.env.OPENAI_MODEL),
       generadasHoy: comoEntero(conteo[0]?.total),
+      bobinas: filamento,
     },
   );
   if (!resultado.ok) return resultado;
@@ -223,6 +227,8 @@ async function leerPiezas(incluirPendientes: boolean): Promise<PiezaEntrada[]> {
       categoria: componentes.categoria,
       cantidad: componentes.cantidad,
       estado: componentes.estado,
+      stockMinimo: componentes.stockMinimo,
+      reservado: expresionReservado(),
     })
     .from(componentes)
     .where(inArray(componentes.estado, [...estados]))
@@ -234,7 +240,28 @@ async function leerPiezas(incluirPendientes: boolean): Promise<PiezaEntrada[]> {
     categoria: fila.categoria,
     cantidad: fila.cantidad,
     estado: fila.estado,
+    stockMinimo: fila.stockMinimo,
+    reservado: Number(fila.reservado) || 0,
   }));
+}
+
+async function leerBobinas(): Promise<BobinaParaModelo[]> {
+  const filas = await getDb()
+    .select({
+      material: bobinas.material,
+      color: bobinas.color,
+      restante: bobinas.pesoRestanteG,
+      estado: bobinas.estado,
+    })
+    .from(bobinas)
+    .orderBy(asc(bobinas.material), asc(bobinas.color));
+  return filas
+    .filter((fila) => fila.estado !== "archivada")
+    .map((fila) => ({
+      material: fila.material,
+      color: fila.color,
+      restanteG: fila.restante,
+    }));
 }
 
 function comoEntero(value: unknown): number {
