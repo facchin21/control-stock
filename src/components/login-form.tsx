@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { useAvisoError } from "@/components/use-aviso-error";
 import { fieldClass, primaryButtonClass } from "@/lib/styles";
 import { login, type LoginState } from "@/server/actions";
 
@@ -8,14 +9,10 @@ const initialState: LoginState = {};
 
 export function LoginForm() {
   const [state, formAction, pending] = useActionState(login, initialState);
+  useAvisoError(pending, state.error, state.tick);
 
   return (
     <form action={formAction} className="space-y-4" noValidate>
-      {state.error ? (
-        <p role="alert" className="rounded-2xl bg-danger-bg px-3 py-2 text-sm text-danger-text">
-          {state.error}
-        </p>
-      ) : null}
       <div className="space-y-1.5">
         <label htmlFor="username" className="block text-sm font-medium">
           Usuario

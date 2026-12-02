@@ -2,6 +2,7 @@
 
 import { useActionState, useState, type ChangeEvent, type ReactNode } from "react";
 import Link from "next/link";
+import { useAvisoError } from "@/components/use-aviso-error";
 import { ESTADO_LABEL, ESTADOS_COMPONENTE } from "@/lib/estados";
 import { fieldClass, panelClass, primaryButtonClass, secondaryButtonClass, textareaClass } from "@/lib/styles";
 import { saveComponente, type FormState } from "@/server/actions";
@@ -23,6 +24,7 @@ export function ComponenteForm({
   stockSoloLectura?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(saveComponente, initialState);
+  useAvisoError(pending, state.formError, state.tick);
   const [values, setValues] = useState(initial);
   const firmaServidor = `${initial.estado}:${initial.cantidad}`;
   const [firmaVista, setFirmaVista] = useState(firmaServidor);
@@ -47,11 +49,6 @@ export function ComponenteForm({
   return (
     <form action={formAction} className={`${panelClass} space-y-5`} noValidate>
       {initial.id ? <input type="hidden" name="id" value={initial.id} /> : null}
-      {state.formError ? (
-        <p role="alert" className="rounded-2xl bg-danger-bg px-3 py-2 text-sm text-danger-text">
-          {state.formError}
-        </p>
-      ) : null}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id="nombre" label="Nombre" error={errors.nombre} className="sm:col-span-2">
           <input

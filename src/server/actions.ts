@@ -7,6 +7,7 @@ import { requireUser } from "@/lib/auth";
 import { safeEqual } from "@/lib/safe-equal";
 import { createSession, deleteSession } from "@/lib/session";
 import { authConfigured } from "@/lib/session-token";
+import { escribirAviso, type Aviso } from "@/lib/aviso";
 import {
   conAviso,
   parseMovimientoForm,
@@ -22,20 +23,24 @@ import { aplicarMovimiento, MOVIMIENTOS_TAG } from "@/server/movimientos";
 export type LoginState = {
   error?: string;
   username?: string;
+  tick?: string;
 };
 
 export type FormState = {
   formError?: string;
   fieldErrors?: FieldErrors;
+  tick?: string;
 };
 
 export type DeleteState = {
   error?: string;
+  tick?: string;
 };
 
 export type MovimientoState = {
   error?: string;
   fieldErrors?: Partial<Record<MovimientoCampo, string>>;
+  tick?: string;
 };
 
 export async function login(_prev: LoginState, formData: FormData): Promise<LoginState> {
@@ -43,19 +48,19 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   const password = String(formData.get("password") ?? "");
 
   if (!username || !password) {
-    return { error: "Ingresá usuario y contraseña.", username };
+    return fallo({ error: "Ingresá usuario y contraseña.", username });
   }
   if (!authConfigured()) {
-    return {
+    return fallo({
       error: "El acceso no está configurado. Revisá AUTH_USERNAME, AUTH_PASSWORD y AUTH_SECRET.",
       username,
-    };
+    });
   }
 
   const userOk = safeEqual(username, process.env.AUTH_USERNAME ?? "");
   const passOk = safeEqual(password, process.env.AUTH_PASSWORD ?? "");
   if (!userOk || !passOk) {
-    return { error: "Usuario o contraseña incorrectos.", username };
+    return fallo({ error: "Usuario o contraseña incorrectos.", username });
   }
 
   await createSession(username);
@@ -64,14 +69,14 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
 
 export async function logout() {
   await deleteSession();
-  redirect("/login");
+  redirigirConAviso("/login", { code: "sesion" });
 }
 
 export async function saveComponente(_prev: FormState, formData: FormData): Promise<FormState> {
   await requireUser();
   const parsed = parseComponenteForm(formData);
   if (!parsed.ok) {
-    return { fieldErrors: parsed.fieldErrors, formError: "Revisá los campos marcados." };
+    return fallo({ fieldErrors: parsed.fieldErrors, formError: "Revisá los campos marcados." });
   }
 
   const id = String(formData.get("id") ?? "").trim();
@@ -88,49 +93,49 @@ export async function saveComponente(_prev: FormState, formData: FormData): Prom
 
   try {
     if (id) {
-      if (!isUuid(id)) return { formError: "Ese componente no existe." };
+      if (!isUuid(id)) return fallo({ formError: "Ese componente no existe." });
       // El stock de uno que ya existe solo cambia con un movimiento.
       const updated = await getDb()
         .update(componentes)
         .set(datos)
         .where(eq(componentes.id, id))
         .returning({ id: componentes.id });
-      if (updated.length === 0) return { formError: "Ese componente ya no está." };
+      if (updated.length === 0) return fallo({ formError: "Ese componente ya no está." });
     } else {
       await getDb().insert(componentes).values({ ...datos, cantidad: parsed.data.cantidad });
     }
   } catch (error) {
     console.error("No se pudo guardar el componente", errorCode(error));
-    return { formError: "No se pudo guardar el componente." };
+    return fallo({ formError: "No se pudo guardar el componente." });
   }
 
   updateTag(COMPONENTES_TAG);
   revalidatePath("/componentes");
-  redirect("/componentes?aviso=guardado");
+  redirigirConAviso("/componentes", { code: id ? "actualizado" : "creado" });
 }
 
 export async function deleteComponente(_prev: DeleteState, formData: FormData): Promise<DeleteState> {
   await requireUser();
   const id = String(formData.get("id") ?? "").trim();
-  if (!isUuid(id)) return { error: "Ese componente no existe." };
+  if (!isUuid(id)) return fallo({ error: "Ese componente no existe." });
 
   try {
     const deleted = await getDb()
       .delete(componentes)
       .where(eq(componentes.id, id))
       .returning({ id: componentes.id });
-    if (deleted.length === 0) return { error: "Ese componente ya no está." };
+    if (deleted.length === 0) return fallo({ error: "Ese componente ya no está." });
   } catch (error) {
     if (errorCode(error) === "23503") {
-      return { error: "No se puede eliminar porque tiene movimientos de stock." };
+      return fallo({ error: "No se puede eliminar porque tiene movimientos de stock." });
     }
     console.error("No se pudo eliminar el componente", errorCode(error));
-    return { error: "No se pudo eliminar el componente." };
+    return fallo({ error: "No se pudo eliminar el componente." });
   }
 
   updateTag(COMPONENTES_TAG);
   revalidatePath("/componentes");
-  redirect("/componentes?aviso=eliminado");
+  redirigirConAviso("/componentes", { code: "eliminado" });
 }
 
 export async function registrarMovimiento(
@@ -140,22 +145,24 @@ export async function registrarMovimiento(
   await requireUser();
   const parsed = parseMovimientoForm(formData);
   if (!parsed.ok) {
-    return {
+    return fallo({
       fieldErrors: parsed.fieldErrors,
       error: parsed.formError ?? "Revisá los campos marcados.",
-    };
+    });
   }
 
   const fallback = `/componentes/${parsed.data.componenteId}/editar`;
+  let stock = 0;
   try {
     const result = await aplicarMovimiento(parsed.data);
-    if (!result.ok) return { error: result.error };
+    if (!result.ok) return fallo({ error: result.error });
+    stock = result.posterior;
   } catch (error) {
     console.error("No se pudo registrar el movimiento", errorCode(error) ?? "sin-codigo");
     if (errorCode(error) === "23514") {
-      return { error: "El stock no puede quedar negativo." };
+      return fallo({ error: "El stock no puede quedar negativo." });
     }
-    return { error: "No se pudo registrar el movimiento." };
+    return fallo({ error: "No se pudo registrar el movimiento." });
   }
 
   updateTag(COMPONENTES_TAG);
@@ -163,7 +170,20 @@ export async function registrarMovimiento(
   revalidatePath("/componentes");
   revalidatePath("/movimientos");
   revalidatePath(fallback);
-  redirect(conAviso(rutaDeVuelta(String(formData.get("volver") ?? ""), fallback), "movimiento"));
+  redirigirConAviso(rutaDeVuelta(String(formData.get("volver") ?? ""), fallback), {
+    code: "movimiento",
+    movimiento: parsed.data.tipo,
+    stock,
+  });
+}
+
+function redirigirConAviso(path: string, aviso: Aviso): never {
+  const token = escribirAviso(aviso);
+  redirect(token ? conAviso(path, token) : path);
+}
+
+function fallo<T extends object>(state: T): T & { tick: string } {
+  return { ...state, tick: crypto.randomUUID() };
 }
 
 function errorCode(error: unknown): string | undefined {

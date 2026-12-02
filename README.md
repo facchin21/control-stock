@@ -10,6 +10,7 @@ Incluye el login, el alta, baja y modificación de componentes, y los movimiento
 - Tailwind CSS
 - Postgres, con Drizzle ORM, el driver `pg` y migraciones en `drizzle/`
 - Sesión en una cookie firmada (sin tabla de usuarios y sin registro)
+- Toasts con [sonner](https://sonner.emilkowal.ski/), abajo a la derecha
 
 La base se conecta con `DATABASE_URL`. En Neon esa URL tiene que ser la pooled (el host incluye `-pooler`). La app abre una sola conexión por instancia, la reutiliza entre pedidos y la cierra a los pocos segundos para que el compute del plan gratis pueda suspenderse. Las migraciones y la semilla usan `DATABASE_URL_UNPOOLED` si está definida: el pooler no mantiene el lock que usa drizzle-kit. En local, una URL normal de Postgres alcanza para las dos.
 
@@ -159,6 +160,14 @@ npm run db:migrate
 ```
 
 Si la base de producción ya corrió esa migración, no hace falta correrla de nuevo antes de desplegar este cambio. El build de Vercel no migra solo: si más adelante hay un SQL nuevo, corré `npm run db:migrate` contra la URL directa antes de `vercel --prod`.
+
+## Avisos
+
+Un componente creado, actualizado o eliminado, un movimiento (ingreso, egreso o ajuste, con el stock que quedó) y el cierre de sesión aparecen como un toast abajo a la derecha. Los errores de validación y del servidor también: por ejemplo, un egreso sin stock. El error de cada campo sigue al lado del campo.
+
+Si la acción redirige, el resultado viaja en el query `aviso` (un código corto, no texto libre). El toaster lo lee, lo muestra y lo saca de la dirección. No consulta la base y no hay migración.
+
+El toast sigue el modo claro u oscuro del sistema.
 
 ## Modelo
 

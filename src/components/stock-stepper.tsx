@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { useAvisoError } from "@/components/use-aviso-error";
 import { iconButtonClass } from "@/lib/styles";
 import { registrarMovimiento, type MovimientoState } from "@/server/actions";
 
@@ -16,9 +17,10 @@ export function StockStepper({
   volver: string;
 }) {
   const [state, formAction, pending] = useActionState(registrarMovimiento, initialState);
+  useAvisoError(pending, state.error, state.tick);
 
   return (
-    <form action={formAction} aria-label={`Stock de ${nombre}`} className="flex flex-col items-start gap-1">
+    <form action={formAction} aria-label={`Stock de ${nombre}`}>
       <input type="hidden" name="componenteId" value={id} />
       <input type="hidden" name="volver" value={volver} />
       <input type="hidden" name="cantidad" value="1" />
@@ -44,11 +46,6 @@ export function StockStepper({
           +
         </button>
       </div>
-      {state.error ? (
-        <p role="alert" className="max-w-44 text-xs leading-4 text-danger-text">
-          {state.error}
-        </p>
-      ) : null}
     </form>
   );
 }

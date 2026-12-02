@@ -8,7 +8,6 @@ import { MovimientoHistorial } from "@/components/movimiento-historial";
 import { PageHeader } from "@/components/page-header";
 import { mergeCategorias } from "@/lib/categorias";
 import { formatCantidad, precioParaInput } from "@/lib/format";
-import { avisoDe, firstParam } from "@/lib/search";
 import { quietButtonClass } from "@/lib/styles";
 import { getComponente, listCategorias } from "@/server/componentes";
 import { historialComponente } from "@/server/movimientos";
@@ -17,53 +16,30 @@ export const metadata = {
   title: "Editar componente",
 };
 
-type Search = {
-  aviso?: string | string[];
-};
-
-export default function EditarComponentePage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ id: string }>;
-  searchParams: Promise<Search>;
-}) {
+export default function EditarComponentePage({ params }: { params: Promise<{ id: string }> }) {
   return (
     <div className="space-y-6">
       <PageHeader eyebrow="Componentes" title="Editar componente" />
       <Suspense fallback={<FormFallback />}>
-        <Editor params={params} searchParams={searchParams} />
+        <Editor params={params} />
       </Suspense>
     </div>
   );
 }
 
-async function Editor({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ id: string }>;
-  searchParams: Promise<Search>;
-}) {
+async function Editor({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [query, row, categorias, historial] = await Promise.all([
-    searchParams,
+  const [row, categorias, historial] = await Promise.all([
     getComponente(id),
     listCategorias(),
     historialComponente(id),
   ]);
-  const aviso = avisoDe(firstParam(query.aviso));
   if (!row) notFound();
 
   const volver = `/componentes/${row.id}/editar`;
 
   return (
     <div className="space-y-8">
-      {aviso ? (
-        <p role="status" className="rounded-2xl bg-ok-bg px-3 py-2 text-sm text-ok">
-          {aviso}
-        </p>
-      ) : null}
       <ComponenteForm
         initial={{
           id: row.id,

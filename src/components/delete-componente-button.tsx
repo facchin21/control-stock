@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useId, useRef, useState } from "react";
+import { useAvisoError } from "@/components/use-aviso-error";
 import { dangerButtonClass, quietDangerClass, secondaryButtonClass } from "@/lib/styles";
 import { deleteComponente, type DeleteState } from "@/server/actions";
 
@@ -8,6 +9,7 @@ const initialState: DeleteState = {};
 
 export function DeleteComponenteButton({ id, nombre }: { id: string; nombre: string }) {
   const [state, formAction, pending] = useActionState(deleteComponente, initialState);
+  useAvisoError(pending, state.error, state.tick);
   const [open, setOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -44,6 +46,7 @@ export function DeleteComponenteButton({ id, nombre }: { id: string; nombre: str
             </p>
           </div>
           {state.error ? (
+            // El <dialog> nativo tapa el toast: el mismo error queda acá.
             <p role="alert" className="rounded-2xl bg-danger-bg px-3 py-2 text-sm text-danger-text">
               {state.error}
             </p>
