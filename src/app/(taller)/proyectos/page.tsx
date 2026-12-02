@@ -4,7 +4,7 @@ import { DeleteProyectoButton } from "@/components/delete-proyecto-button";
 import { EstadoProyectoBadge } from "@/components/estado-proyecto-badge";
 import { PageHeader } from "@/components/page-header";
 import { formatCantidad } from "@/lib/format";
-import { primaryButtonClass, quietButtonClass } from "@/lib/styles";
+import { primaryButtonClass, quietButtonClass, secondaryButtonClass } from "@/lib/styles";
 import { listProyectos } from "@/server/proyectos";
 
 export const metadata = {
@@ -19,9 +19,14 @@ export default function ProyectosPage() {
         title="Proyectos"
         description="El plan de cada proyecto no toca el stock. Se descuenta recién cuando lo armás."
         action={
-          <Link href="/proyectos/nuevo" className={primaryButtonClass}>
-            Nuevo proyecto
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/proyectos/sugerencias" className={secondaryButtonClass}>
+              Sugerencias
+            </Link>
+            <Link href="/proyectos/nuevo" className={primaryButtonClass}>
+              Nuevo proyecto
+            </Link>
+          </div>
         }
       />
       <Suspense fallback={<Cargando />}>

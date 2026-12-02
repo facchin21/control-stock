@@ -2,7 +2,7 @@
 
 Inventario personal de componentes electrónicos (ESP32, Arduino y el banco de trabajo). Un solo usuario, en español (es-AR).
 
-Incluye el login, el alta, baja y modificación de componentes, los movimientos de stock y los proyectos que consumen ese stock. La tabla de ubicaciones queda para el lugar físico.
+Incluye el login, el alta, baja y modificación de componentes, los movimientos de stock, los proyectos que consumen ese stock y sugerencias de proyectos a partir del inventario. La tabla de ubicaciones queda para el lugar físico.
 
 ## Stack
 
@@ -36,6 +36,9 @@ Completá `.env.local`:
 | `AUTH_PASSWORD` | sí | Contraseña del login |
 | `AUTH_SECRET` | sí | Firma la cookie. Mínimo 32 caracteres. Generala con `openssl rand -base64 32` |
 | `AUTH_DISPLAY_NAME` | no | Nombre en la barra. Si falta, se muestra Fermín |
+| `OPENAI_API_KEY` | no | Clave de OpenAI, solo en el servidor. Si falta, Sugerencias avisa y no llama. No uses `NEXT_PUBLIC_` |
+| `OPENAI_MODEL` | no | Modelo de las sugerencias. Si falta, se usa `gpt-4o-mini` |
+| `OPENAI_BASE_URL` | no | Endpoint compatible con la API de chat. Si falta, se usa la oficial |
 
 La cookie dura 14 días, es `HttpOnly` y, en producción, `Secure`.
 
@@ -82,7 +85,7 @@ Solo llena `imagen_url` vacía, y solo en componentes que vienen de `data/invent
 
 Si falta la columna, el script avisa que primero hay que migrar.
 
-Si ya hay componentes, la semilla no pisa nada. Para volver a cargar y vaciar proyectos, asignaciones y movimientos:
+Si ya hay componentes, la semilla no pisa nada. Para volver a cargar y vaciar proyectos, asignaciones, movimientos y las sugerencias guardadas:
 
 ```bash
 npx tsx scripts/seed.ts --force
@@ -118,7 +121,7 @@ Si el merge que agrega `vercel.json` igual dispara un build, cancelalo. En algun
 
 Primero la base, después el deploy. Si el código nuevo espera una columna que todavía no existe, al revés se rompe.
 
-1. En Vercel, `DATABASE_URL` es la URL pooled de Neon (host con `-pooler`). También tienen que estar `AUTH_USERNAME`, `AUTH_PASSWORD` y `AUTH_SECRET`. `AUTH_DISPLAY_NAME` es opcional. `DATABASE_URL_UNPOOLED` no va en Vercel: solo se usa en tu máquina.
+1. En Vercel, `DATABASE_URL` es la URL pooled de Neon (host con `-pooler`). También tienen que estar `AUTH_USERNAME`, `AUTH_PASSWORD` y `AUTH_SECRET`. `AUTH_DISPLAY_NAME` es opcional. Para Sugerencias, `OPENAI_API_KEY` (y, si querés otro modelo, `OPENAI_MODEL`) van en el mismo entorno: el servidor las lee y el navegador no las ve. Sin la clave, la página avisa y no llama. `DATABASE_URL_UNPOOLED` no va en Vercel: solo se usa en tu máquina.
 2. Desde tu máquina, con la URL directa. Primero la migración (agrega columnas; sin esto el sitio nuevo se rompe). Después, si ya habías sembrado, el backfill de fotos. La semilla, solo la primera vez:
 
 ```bash
@@ -191,7 +194,7 @@ Si la base de producción ya corrió esa migración, no hace falta correrla de n
 
 ## Avisos
 
-Un componente creado, actualizado o eliminado, un movimiento (ingreso, egreso o ajuste, con el stock que quedó), un proyecto y el cierre de sesión aparecen como un toast abajo a la derecha. Los errores de validación y del servidor también: por ejemplo, un egreso sin stock, un armado al que le falta una pieza, o no poder leer la foto de Mercado Libre. El error de cada campo sigue al lado del campo. Si la publicación sí tiene foto, otro toast avisa que quedó lista para guardar.
+Un componente creado, actualizado o eliminado, un movimiento (ingreso, egreso o ajuste, con el stock que quedó), un proyecto, una tanda de sugerencias, un proyecto creado desde una sugerencia y el cierre de sesión aparecen como un toast abajo a la derecha. Los errores de validación y del servidor también: por ejemplo, un egreso sin stock, un armado al que le falta una pieza, o no poder leer la foto de Mercado Libre. El error de cada campo sigue al lado del campo. Si la publicación sí tiene foto, otro toast avisa que quedó lista para guardar.
 
 Si la acción redirige, el resultado viaja en el query `aviso` (un código corto, no texto libre). El toaster lo lee, lo muestra y lo saca de la dirección. No consulta la base.
 
@@ -227,6 +230,30 @@ DATABASE_URL_UNPOOLED="postgresql://...sin-pooler..." npm run db:migrate
 
 El build de Vercel no migra solo. Si el código nuevo llega antes que la columna `notas` o el enum, las páginas de proyectos fallan.
 
+## Sugerencias
+
+En `/proyectos/sugerencias`, enlazada desde Proyectos. Pide ideas para armar con lo que hay en el inventario. No se llama a OpenAI al abrir la página: solo al apretar **Sugerir proyectos** o **Regenerar**.
+
+A OpenAI se manda un resumen: nombre, categoría, cantidad disponible y estado. No se manda el precio, el vendedor, la URL ni la clave. Lo descartado no entra. Los pendientes entran solo si marcás **Incluir pendientes**. El texto **Qué tengo ganas de armar** es opcional.
+
+La respuesta son de 3 a 6 ideas, con título, descripción, dificultad, los componentes que ya tenés (atados al id y a una cantidad), lo que faltaría en texto libre y unos pasos cortos. Si el modelo inventa un id, esa línea se tira. La última tanda queda en `sugerencias_generaciones`: al volver a entrar se muestra esa y no se vuelve a pagar una llamada.
+
+**Crear proyecto** arma un proyecto `planificado` con las líneas de `asignaciones` de los componentes que siguen existiendo. No crea movimientos y no baja el stock. El descuento sigue siendo el botón Armar del proyecto.
+
+Hay un tope de 8 generaciones por día (día de Argentina, UTC−3). Si se pasa, el botón queda deshabilitado y un toast lo explica. La ruta espera como máximo 90 segundos, dentro del tope de Hobby (300). La llamada corta a los 50 segundos para poder avisar si se cuelga, en vez de quedarse hasta el corte de la plataforma.
+
+Sin `OPENAI_API_KEY` la página lo dice y no muestra el botón. El modelo por defecto es `gpt-4o-mini`. `OPENAI_MODEL` lo cambia.
+
+### Migración
+
+**Hay que correr la migración `0003` en producción antes de desplegar.** `0002_proyectos_estado_notas` ya está aplicada. La nueva es `drizzle/0003_sugerencias.sql`: crea `sugerencias_generaciones`.
+
+```bash
+DATABASE_URL_UNPOOLED="postgresql://...sin-pooler..." npm run db:migrate
+```
+
+El build de Vercel no migra solo. Si el código llega antes que esta tabla, la página de sugerencias falla.
+
 ## Modelo
 
 | Tabla | Uso ahora | Más adelante |
@@ -236,6 +263,7 @@ El build de Vercel no migra solo. Si el código nuevo llega antes que la columna
 | `proyectos` | ABM. Estado `planificado`, `en_armado` o `terminado`, con notas | — |
 | `asignaciones` | plan del proyecto (cantidad). No descuenta stock | — |
 | `movimientos` | historial. Un egreso o un ingreso puede apuntar a un proyecto | — |
+| `sugerencias_generaciones` | última tanda de ideas y el cupo del día. No mueve stock | — |
 
 Borrar un componente borra sus asignaciones. Si tiene movimientos, el borrado se rechaza para no perder el historial.
 

@@ -28,7 +28,7 @@ async function main() {
 
     if (!force && Number(componentesCount?.total ?? 0) > 0) {
       console.log(
-        `Ya hay ${componentesCount?.total ?? 0} componentes. No se volvió a sembrar. Usá --force para reemplazar los componentes y vaciar proyectos, asignaciones y movimientos.`,
+        `Ya hay ${componentesCount?.total ?? 0} componentes. No se volvió a sembrar. Usá --force para reemplazar los componentes y vaciar proyectos, asignaciones, movimientos y sugerencias.`,
       );
       return;
     }
@@ -42,7 +42,7 @@ async function main() {
     await db.transaction(async (tx) => {
       if (force) {
         await tx.execute(
-          sql`truncate table movimientos, asignaciones, componentes, proyectos restart identity cascade`,
+          sql`truncate table sugerencias_generaciones, movimientos, asignaciones, componentes, proyectos restart identity cascade`,
         );
       }
 

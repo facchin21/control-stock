@@ -2,3 +2,4 @@
 export const COMPONENTES_TAG = "componentes";
 export const MOVIMIENTOS_TAG = "movimientos";
 export const PROYECTOS_TAG = "proyectos";
+export const SUGERENCIAS_TAG = "sugerencias";
