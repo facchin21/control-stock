@@ -125,7 +125,7 @@ function Lista({ ultima }: { ultima: NonNullable<ResumenSugerencias["ultima"]> }
         <h2 id="ultima-sugerencia" className="text-sm font-medium">
           Última tanda
         </h2>
-        <p className="text-xs text-muted">Pedidas el {ultima.generadaLabel}. No se volvió a llamar.</p>
+        <p className="text-xs break-words text-muted">Pedidas el {ultima.generadaLabel}. No se volvió a llamar.</p>
       </div>
       <ul className="space-y-3">
         {ultima.sugerencias.map((sugerencia, indice) => (
