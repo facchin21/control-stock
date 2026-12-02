@@ -7,7 +7,7 @@ import { ComponenteImagen } from "@/components/componente-imagen";
 import { useAvisoError } from "@/components/use-aviso-error";
 import { ESTADO_LABEL, ESTADOS_COMPONENTE } from "@/lib/estados";
 import { MENSAJE_FOTO_LISTA, clasificarEnlaceFoto } from "@/lib/mercadolibre";
-import { fieldClass, panelClass, primaryButtonClass, secondaryButtonClass, textareaClass } from "@/lib/styles";
+import { fieldClass, panelClass, primaryButtonClass, secondaryButtonClass, stackActionsClass, textareaClass } from "@/lib/styles";
 import { saveComponente, type FormState } from "@/server/actions";
 import { buscarFotoPublicacion } from "@/server/imagenes";
 import type { ComponenteFormValues } from "@/lib/validators";
@@ -110,7 +110,7 @@ export function ComponenteForm({
   return (
     <form
       action={formAction}
-      className={`${panelClass} space-y-5`}
+      className={`${panelClass} min-w-0 space-y-5`}
       noValidate
       onReset={(event) => {
         // Al enviar, React llama a form.reset(). En el select eso elige la
@@ -298,7 +298,7 @@ export function ComponenteForm({
           />
         </Field>
       </div>
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+      <div className={stackActionsClass}>
         <Link href={cancelHref} className={secondaryButtonClass}>
           Cancelar
         </Link>

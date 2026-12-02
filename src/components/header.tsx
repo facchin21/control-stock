@@ -9,22 +9,27 @@ import { logout } from "@/server/actions";
 export function Header() {
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-bg/90 backdrop-blur">
-      <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 sm:px-6">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
-          <Link href="/componentes" className="flex min-w-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
-            <Marca className="h-9 w-9 shrink-0" />
-            <span className="min-w-0">
-              <span className="block text-base font-extrabold tracking-tight leading-tight">Taller de Fermín</span>
-              <span className="block truncate text-xs text-muted">Stock de componentes</span>
-            </span>
-          </Link>
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 sm:gap-x-4 sm:px-6">
+        <Link
+          href="/componentes"
+          className="order-1 flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:gap-3 lg:flex-none"
+        >
+          <Marca className="h-11 w-11 shrink-0" />
+          <span className="min-w-0">
+            <span className="block truncate text-base font-extrabold tracking-tight leading-tight">Taller de Fermín</span>
+            <span className="block truncate text-xs text-muted">Stock de componentes</span>
+          </span>
+        </Link>
+        <div className="order-2 shrink-0 lg:order-3 lg:ml-auto">
+          <Suspense fallback={<span className="text-sm text-muted">Cargando sesión…</span>}>
+            <UserMenu />
+          </Suspense>
+        </div>
+        <div className="order-3 w-full min-w-0 lg:order-2 lg:w-auto">
           <Suspense fallback={<NavEstatica />}>
             <NavPrincipal />
           </Suspense>
         </div>
-        <Suspense fallback={<span className="text-sm text-muted">Cargando sesión…</span>}>
-          <UserMenu />
-        </Suspense>
       </div>
     </header>
   );
@@ -34,7 +39,7 @@ async function UserMenu() {
   const user = await requireUser();
   return (
     <div className="flex items-center gap-2 sm:gap-3">
-      <span className="max-w-32 truncate text-sm text-muted sm:max-w-none">{user.nombre}</span>
+      <span className="hidden max-w-32 truncate text-sm text-muted sm:inline sm:max-w-none">{user.nombre}</span>
       <form action={logout}>
         <button type="submit" className={secondaryButtonClass}>
           Salir

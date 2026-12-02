@@ -148,7 +148,7 @@ export function ComponenteList({
 
 function ComponenteCard({ item, volver }: { item: ComponenteListItem; volver: string }) {
   return (
-    <article className="space-y-3 rounded-3xl border border-line bg-surface p-4 shadow-card">
+    <article className="min-w-0 space-y-3 rounded-3xl border border-line bg-surface p-4 shadow-card">
       <div className="flex flex-wrap items-center gap-2">
         <EstadoBadge estado={item.estado} />
         <span className="text-xs text-muted">{item.categoria}</span>
@@ -184,7 +184,7 @@ function ItemTitle({ item }: { item: ComponenteListItem }) {
         <ComponenteImagen src={item.imagenUrl} alt="" size="mini" />
       </Link>
       <div className="min-w-0 space-y-1">
-        <p className="font-medium leading-6" title={item.descripcion ?? undefined}>
+        <p className="font-medium leading-6 break-words" title={item.descripcion ?? undefined}>
           <Link
             href={`/componentes/${item.id}`}
             className="rounded-md underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"

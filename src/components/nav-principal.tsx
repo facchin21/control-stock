@@ -12,7 +12,7 @@ const enlaces = [
 
 export function NavEstatica() {
   return (
-    <nav aria-label="Secciones" className="flex items-center gap-1">
+    <nav aria-label="Secciones" className="flex flex-wrap items-center gap-1">
       {enlaces.map((enlace) => (
         <Link key={enlace.href} href={enlace.href} className={quietButtonClass}>
           {enlace.label}
@@ -26,7 +26,7 @@ export function NavPrincipal() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Secciones" className="flex items-center gap-1">
+    <nav aria-label="Secciones" className="flex flex-wrap items-center gap-1">
       {enlaces.map((enlace) => {
         const actual = pathname === enlace.href || pathname.startsWith(`${enlace.href}/`);
         return (

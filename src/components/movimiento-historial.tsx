@@ -24,7 +24,7 @@ export function MovimientoHistorial({
     <>
       <div className="space-y-3 lg:hidden">
         {items.map((item) => (
-          <article key={item.id} className="space-y-2 rounded-3xl border border-line bg-surface p-4 shadow-card">
+          <article key={item.id} className="min-w-0 space-y-2 rounded-3xl border border-line bg-surface p-4 shadow-card">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <TipoMovimientoBadge tipo={item.tipo} />
               <time dateTime={item.fecha} className="text-xs text-muted">
@@ -32,7 +32,7 @@ export function MovimientoHistorial({
               </time>
             </div>
             {mostrarComponente && item.componenteNombre ? (
-              <Link href={`/componentes/${item.componenteId}/editar`} className="font-medium hover:underline">
+              <Link href={`/componentes/${item.componenteId}/editar`} className="font-medium break-words hover:underline">
                 {item.componenteNombre}
               </Link>
             ) : null}

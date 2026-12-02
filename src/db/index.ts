@@ -2,6 +2,7 @@ import "server-only";
 import { attachDatabasePool } from "@vercel/functions";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
+import { normalizeConnectionString } from "@/db/connection-string";
 import * as schema from "@/db/schema";
 
 type Database = NodePgDatabase<typeof schema>;
@@ -11,11 +12,12 @@ const globalForDb = globalThis as unknown as { tallerDb?: Database };
 export function getDb(): Database {
   if (globalForDb.tallerDb) return globalForDb.tallerDb;
 
-  const url = process.env.DATABASE_URL;
-  if (!url) {
+  const rawUrl = process.env.DATABASE_URL;
+  if (!rawUrl) {
     throw new Error("Falta DATABASE_URL.");
   }
 
+  const url = normalizeConnectionString(rawUrl);
   warnIfDirectNeonUrl(url);
 
   const pool = new Pool({

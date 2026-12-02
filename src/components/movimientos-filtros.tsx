@@ -35,12 +35,12 @@ export function MovimientosFiltros({
     <form
       action="/movimientos"
       method="get"
-      className="grid gap-3 md:grid-cols-2 xl:grid-cols-3 xl:items-end"
+      className="grid min-w-0 gap-3 md:grid-cols-2 xl:grid-cols-3 xl:items-end"
       onChange={(event) => {
         if (event.target instanceof HTMLSelectElement) event.currentTarget.requestSubmit();
       }}
     >
-      <div className="space-y-1.5">
+      <div className="min-w-0 space-y-1.5">
         <label htmlFor="filtro-tipo" className="block text-sm font-medium">
           Tipo
         </label>
@@ -53,7 +53,7 @@ export function MovimientosFiltros({
           ))}
         </select>
       </div>
-      <div className="space-y-1.5">
+      <div className="min-w-0 space-y-1.5">
         <label htmlFor="filtro-componente" className="block text-sm font-medium">
           Componente
         </label>
@@ -67,7 +67,7 @@ export function MovimientosFiltros({
           ))}
         </select>
       </div>
-      <div className="space-y-1.5">
+      <div className="min-w-0 space-y-1.5">
         <label htmlFor="filtro-proyecto" className="block text-sm font-medium">
           Proyecto
         </label>
@@ -81,24 +81,24 @@ export function MovimientosFiltros({
           ))}
         </select>
       </div>
-      <div className="space-y-1.5">
+      <div className="min-w-0 space-y-1.5">
         <label htmlFor="filtro-desde" className="block text-sm font-medium">
           Desde
         </label>
         <input id="filtro-desde" name="desde" type="date" defaultValue={desde} className={fieldClass} />
       </div>
-      <div className="space-y-1.5">
+      <div className="min-w-0 space-y-1.5">
         <label htmlFor="filtro-hasta" className="block text-sm font-medium">
           Hasta
         </label>
         <input id="filtro-hasta" name="hasta" type="date" defaultValue={hasta} className={fieldClass} />
       </div>
-      <div className="flex gap-2">
-        <button type="submit" className={primaryButtonClass}>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <button type="submit" className={`${primaryButtonClass} w-full sm:w-auto`}>
           Aplicar
         </button>
         {active ? (
-          <a href="/movimientos" className={secondaryButtonClass}>
+          <a href="/movimientos" className={`${secondaryButtonClass} w-full sm:w-auto`}>
             Limpiar
           </a>
         ) : null}

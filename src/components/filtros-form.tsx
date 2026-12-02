@@ -21,12 +21,12 @@ export function FiltrosForm({
     <form
       action="/componentes"
       method="get"
-      className="grid gap-3 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_12rem_12rem_auto] lg:items-end"
+      className="grid min-w-0 gap-3 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_12rem_12rem_auto] lg:items-end"
       onChange={(event) => {
         if (event.target instanceof HTMLSelectElement) event.currentTarget.requestSubmit();
       }}
     >
-      <div className="space-y-1.5 md:col-span-2 lg:col-span-1">
+      <div className="min-w-0 space-y-1.5 md:col-span-2 lg:col-span-1">
         <label htmlFor="q" className="block text-sm font-medium">
           Buscar
         </label>
@@ -39,7 +39,7 @@ export function FiltrosForm({
           className={fieldClass}
         />
       </div>
-      <div className="space-y-1.5">
+      <div className="min-w-0 space-y-1.5">
         <label htmlFor="categoria" className="block text-sm font-medium">
           Categoría
         </label>
@@ -52,7 +52,7 @@ export function FiltrosForm({
           ))}
         </select>
       </div>
-      <div className="space-y-1.5">
+      <div className="min-w-0 space-y-1.5">
         <label htmlFor="estado" className="block text-sm font-medium">
           Estado
         </label>
@@ -65,12 +65,12 @@ export function FiltrosForm({
           ))}
         </select>
       </div>
-      <div className="flex gap-2">
-        <button type="submit" className={primaryButtonClass}>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <button type="submit" className={`${primaryButtonClass} w-full sm:w-auto`}>
           Aplicar
         </button>
         {active ? (
-          <Link href="/componentes" className={secondaryButtonClass}>
+          <Link href="/componentes" className={`${secondaryButtonClass} w-full sm:w-auto`}>
             Limpiar
           </Link>
         ) : null}

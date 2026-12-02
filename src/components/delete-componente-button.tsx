@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { useAvisoError } from "@/components/use-aviso-error";
-import { dangerButtonClass, quietDangerClass, secondaryButtonClass } from "@/lib/styles";
+import { dangerButtonClass, quietDangerClass, secondaryButtonClass, stackActionsClass } from "@/lib/styles";
 import { deleteComponente, type DeleteState } from "@/server/actions";
 
 const initialState: DeleteState = {};
@@ -51,7 +51,7 @@ export function DeleteComponenteButton({ id, nombre }: { id: string; nombre: str
               {state.error}
             </p>
           ) : null}
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <div className={stackActionsClass}>
             <button type="button" className={secondaryButtonClass} onClick={() => setOpen(false)}>
               Cancelar
             </button>

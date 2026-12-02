@@ -9,7 +9,7 @@ import {
   type ProyectoFormState,
   type ProyectoFormValues,
 } from "@/lib/proyectos";
-import { fieldClass, panelClass, primaryButtonClass, secondaryButtonClass, textareaClass } from "@/lib/styles";
+import { fieldClass, panelClass, primaryButtonClass, secondaryButtonClass, stackActionsClass, textareaClass } from "@/lib/styles";
 import { saveProyecto } from "@/server/proyecto-actions";
 
 const initialState: ProyectoFormState = {};
@@ -110,7 +110,7 @@ export function ProyectoForm({
           />
         </Field>
       </div>
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+      <div className={stackActionsClass}>
         <Link href={cancelHref} className={secondaryButtonClass}>
           Cancelar
         </Link>
