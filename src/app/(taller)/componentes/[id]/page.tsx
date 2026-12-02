@@ -9,6 +9,7 @@ import { FormFallback } from "@/components/fallbacks";
 import { PageHeader } from "@/components/page-header";
 import { BannerUbicacion, CodigosUbicacion } from "@/components/ubicacion-marca";
 import { UbicacionesForm } from "@/components/ubicaciones-form";
+import { subtotal } from "@/lib/costos";
 import { enlaceSeguro, formatArs, formatCantidad } from "@/lib/format";
 import { cantidadAComprar, estaBajoMinimo } from "@/lib/reposicion";
 import { primaryButtonClass, secondaryButtonClass, stackActionsClass } from "@/lib/styles";
@@ -40,6 +41,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
   const publicacion = enlaceSeguro(row.url);
   const bajoMinimo = estaBajoMinimo(row);
   const aComprar = cantidadAComprar(row.cantidad, row.stockMinimo);
+  const total = subtotal(row.cantidad, row.precioUnitarioArs);
 
   return (
     <div className="space-y-6">
@@ -63,7 +65,13 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
           <dl className="grid gap-4 rounded-3xl border border-line bg-surface p-4 shadow-card sm:grid-cols-2 sm:p-6">
             <Dato etiqueta="Cantidad" valor={formatCantidad(row.cantidad)} mono />
             <Dato etiqueta="Stock mínimo" valor={formatCantidad(row.stockMinimo)} mono />
-            <Dato etiqueta="Precio unitario" valor={formatArs(row.precioUnitarioArs)} mono />
+            <Dato
+              etiqueta="Precio unitario"
+              valor={row.precioUnitarioArs ? formatArs(row.precioUnitarioArs) : "Falta precio"}
+              mono={Boolean(row.precioUnitarioArs)}
+              alerta={!row.precioUnitarioArs}
+            />
+            <Dato etiqueta="Subtotal" valor={total.ok ? total.texto : "—"} mono />
             <Dato etiqueta="Vendedor" valor={row.vendedor || "—"} />
             <div className="sm:col-span-2">
               <dt className="text-xs text-muted">Lugar</dt>
@@ -156,11 +164,23 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
   );
 }
 
-function Dato({ etiqueta, valor, mono }: { etiqueta: string; valor: string; mono?: boolean }) {
+function Dato({
+  etiqueta,
+  valor,
+  mono,
+  alerta,
+}: {
+  etiqueta: string;
+  valor: string;
+  mono?: boolean;
+  alerta?: boolean;
+}) {
   return (
     <div>
       <dt className="text-xs text-muted">{etiqueta}</dt>
-      <dd className={`mt-1 text-sm ${mono ? "font-mono tabular-nums" : ""}`}>{valor}</dd>
+      <dd className={`mt-1 text-sm ${mono ? "font-mono tabular-nums" : ""} ${alerta ? "text-danger-text" : ""}`}>
+        {valor}
+      </dd>
     </div>
   );
 }

@@ -63,6 +63,7 @@ export type LineaVista = {
   descontado: number;
   faltante: number;
   disponible: number;
+  precioUnitarioArs: string | null;
 };
 
 export type ComponenteBuscable = {
@@ -434,6 +435,7 @@ async function loadLineas(id: string): Promise<LineaVista[]> {
         imagenUrl: componentes.imagenUrl,
         planificado: asignaciones.cantidad,
         disponible: componentes.cantidad,
+        precioUnitarioArs: componentes.precioUnitarioArs,
       })
       .from(asignaciones)
       .innerJoin(componentes, eq(componentes.id, asignaciones.componenteId))
@@ -460,6 +462,7 @@ async function loadLineas(id: string): Promise<LineaVista[]> {
       descontado,
       faltante,
       disponible: fila.disponible,
+      precioUnitarioArs: fila.precioUnitarioArs,
     };
   });
 }

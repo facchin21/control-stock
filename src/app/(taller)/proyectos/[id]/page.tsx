@@ -8,6 +8,7 @@ import { EstadoProyectoBadge } from "@/components/estado-proyecto-badge";
 import { FormFallback } from "@/components/fallbacks";
 import { PageHeader } from "@/components/page-header";
 import { AgregarComponenteForm, ArmarForm, LineaProyecto } from "@/components/proyecto-lineas";
+import { costoDe } from "@/lib/costos";
 import { formatCantidad } from "@/lib/format";
 import { notaConsumo, planDescuento } from "@/lib/proyectos";
 import { firstParam } from "@/lib/search";
@@ -64,6 +65,9 @@ async function Detalle({
     })),
   );
   const nota = notaConsumo(proyecto.nombre);
+  const planificado = costoDe(lineas.map((linea) => ({ cantidad: linea.planificado, precio: linea.precioUnitarioArs })));
+  const descontado = costoDe(lineas.map((linea) => ({ cantidad: linea.descontado, precio: linea.precioUnitarioArs })));
+  const huboDescuento = lineas.some((linea) => linea.descontado > 0);
 
   return (
     <div className="space-y-8">
@@ -97,6 +101,31 @@ async function Detalle({
           <p className="max-w-2xl text-sm leading-6 whitespace-pre-wrap text-muted">{proyecto.notas}</p>
         </section>
       ) : null}
+
+      <section aria-label="Costo" className="grid grid-cols-2 gap-3">
+        <Costo
+          etiqueta="Costo planificado"
+          valor={planificado.texto}
+          nota={
+            planificado.sinPrecio > 0
+              ? `${formatCantidad(planificado.sinPrecio)} sin precio`
+              : "Con el precio de hoy"
+          }
+          alerta={planificado.sinPrecio > 0}
+        />
+        <Costo
+          etiqueta="Costo descontado"
+          valor={huboDescuento ? descontado.texto : "—"}
+          nota={
+            huboDescuento
+              ? descontado.sinPrecio > 0
+                ? `${formatCantidad(descontado.sinPrecio)} sin precio`
+                : "Lo que ya salió del stock"
+              : "Todavía no se descontó"
+          }
+          alerta={huboDescuento && descontado.sinPrecio > 0}
+        />
+      </section>
 
       <ArmarForm
         proyectoId={proyecto.id}
@@ -204,6 +233,26 @@ async function Detalle({
           <p className="text-sm text-muted">Si no aparece, afiná la búsqueda.</p>
         ) : null}
       </section>
+    </div>
+  );
+}
+
+function Costo({
+  etiqueta,
+  valor,
+  nota,
+  alerta,
+}: {
+  etiqueta: string;
+  valor: string;
+  nota: string;
+  alerta?: boolean;
+}) {
+  return (
+    <div className="rounded-3xl border border-line bg-surface p-4 shadow-card">
+      <p className="text-xs text-muted">{etiqueta}</p>
+      <p className="mt-1 font-mono text-xl leading-none tabular-nums">{valor}</p>
+      <p className={`mt-2 text-xs leading-5 ${alerta ? "text-danger-text" : "text-muted"}`}>{nota}</p>
     </div>
   );
 }

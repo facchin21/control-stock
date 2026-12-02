@@ -5,6 +5,7 @@ import { EstadoBadge } from "@/components/estado-badge";
 import { FiltrosForm } from "@/components/filtros-form";
 import { StockStepper } from "@/components/stock-stepper";
 import { CodigosUbicacion } from "@/components/ubicacion-marca";
+import { subtotal } from "@/lib/costos";
 import { enlaceSeguro, formatArs, formatCantidad, textoListado } from "@/lib/format";
 import { estaBajoMinimo } from "@/lib/reposicion";
 import { listHref } from "@/lib/search";
@@ -126,7 +127,9 @@ export function ComponenteList({
                         />
                       </div>
                     </td>
-                    <td className="px-4 py-3 font-mono tabular-nums">{formatArs(item.precioUnitarioArs)}</td>
+                    <td className="px-4 py-3 font-mono tabular-nums">
+                      <Precio item={item} />
+                    </td>
                     <td className="px-4 py-3">
                       <EstadoBadge estado={item.estado} />
                     </td>
@@ -181,7 +184,7 @@ function ComponenteCard({ item, volver }: { item: ComponenteListItem; volver: st
         <p className="font-mono text-sm tabular-nums">
           <Cantidad item={item} />
           <span className="text-muted"> · </span>
-          {formatArs(item.precioUnitarioArs)}
+          <Precio item={item} />
         </p>
         <StockStepper
           key={`${item.id}-${item.cantidad}-${item.estado}`}
@@ -240,6 +243,18 @@ function ItemTitle({ item }: { item: ComponenteListItem }) {
         ) : null}
       </div>
     </div>
+  );
+}
+
+function Precio({ item }: { item: ComponenteListItem }) {
+  const total = subtotal(item.cantidad, item.precioUnitarioArs);
+  if (!total.ok) return <span className="font-sans text-xs font-medium text-danger-text">Falta precio</span>;
+  return (
+    <span>
+      {formatArs(item.precioUnitarioArs)}
+      <span className="text-muted"> · </span>
+      {total.texto}
+    </span>
   );
 }
 
