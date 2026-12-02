@@ -2,6 +2,8 @@ import { z } from "zod";
 import { DIFICULTADES, DIFICULTAD_LABEL, type Dificultad } from "./dificultad";
 import type { EstadoComponente } from "./estados";
 import { MAX_CANTIDAD } from "./movimientos";
+import { estaBajoMinimo } from "./reposicion";
+import { disponibleDe } from "./reserva";
 
 /**
  * Las sugerencias salen del inventario y no mueven stock.
@@ -29,6 +31,20 @@ export type PiezaEntrada = {
   categoria: string;
   cantidad: number;
   estado: EstadoComponente;
+  stockMinimo?: number;
+  reservado?: number;
+};
+
+export type BobinaParaModelo = {
+  material: string;
+  color: string;
+  restanteG: string;
+};
+
+export type ImpresionSugerida = {
+  material: string;
+  color: string;
+  gramos: number;
 };
 
 export type PiezaParaModelo = {
@@ -37,6 +53,8 @@ export type PiezaParaModelo = {
   nombre: string;
   categoria: string;
   cantidad: number;
+  disponible: number;
+  bajoMinimo: boolean;
   estado: "en_stock" | "pendiente";
 };
 
@@ -53,6 +71,7 @@ export type Sugerencia = {
   componentesUsados: ComponenteUsado[];
   componentesFaltantes: string[];
   pasos: string[];
+  impresion: ImpresionSugerida | null;
 };
 
 export type ClienteSugerencias = {
@@ -114,6 +133,14 @@ const itemModelo = z.object({
   ),
   componentesFaltantes: z.array(z.string()),
   pasos: z.array(z.string()),
+  impresion: z
+    .object({
+      material: z.string(),
+      color: z.string(),
+      gramos: z.number(),
+    })
+    .nullable()
+    .optional(),
 });
 
 /** Esquema que ve el modelo. El ref se traduce a id después. */
@@ -132,6 +159,13 @@ export const respuestaModeloSchema = z.object({
         ),
         componentesFaltantes: z.array(z.string()),
         pasos: z.array(z.string()),
+        impresion: z
+          .object({
+            material: z.string(),
+            color: z.string(),
+            gramos: z.number(),
+          })
+          .nullable(),
       }),
     )
     .min(3)
@@ -153,6 +187,14 @@ const sugerenciaGuardada = z.object({
     .max(40),
   componentesFaltantes: z.array(z.string().trim().min(1).max(160)).max(16),
   pasos: z.array(z.string().trim().min(1).max(240)).max(6),
+  impresion: z
+    .object({
+      material: z.string().trim().min(1).max(40),
+      color: z.string().trim().min(1).max(40),
+      gramos: z.number().positive().max(100_000),
+    })
+    .nullable()
+    .optional(),
 });
 
 const MODELO_RE = /^[A-Za-z0-9._:-]{1,64}$/;
@@ -222,13 +264,23 @@ export function piezasParaSugerir(
     if (pieza.estado === "descartado") continue;
     if (pieza.estado === "pendiente" && !incluirPendientes) continue;
     if (pieza.estado !== "en_stock" && pieza.estado !== "pendiente") continue;
-    if (!Number.isInteger(pieza.cantidad) || pieza.cantidad < 1 || pieza.cantidad > MAX_CANTIDAD) {
+    const stockMinimo = Number.isInteger(pieza.stockMinimo) ? pieza.stockMinimo ?? 0 : 0;
+    const reservado = Number.isInteger(pieza.reservado) ? pieza.reservado ?? 0 : 0;
+    if (!Number.isInteger(pieza.cantidad) || pieza.cantidad < 0 || pieza.cantidad > MAX_CANTIDAD) {
       continue;
     }
+    const bajo = estaBajoMinimo({ cantidad: pieza.cantidad, stockMinimo, estado: pieza.estado });
+    if (pieza.cantidad < 1 && !bajo) continue;
     const nombre = pieza.nombre.trim();
     const categoria = pieza.categoria.trim();
     if (!nombre || !categoria || !pieza.id) continue;
-    validas.push({ ...pieza, nombre, categoria });
+    validas.push({
+      ...pieza,
+      nombre,
+      categoria,
+      stockMinimo,
+      reservado,
+    });
   }
 
   validas.sort((a, b) => a.nombre.localeCompare(b.nombre, "es") || a.id.localeCompare(b.id));
@@ -241,6 +293,12 @@ export function piezasParaSugerir(
       nombre: pieza.nombre,
       categoria: pieza.categoria,
       cantidad: pieza.cantidad,
+      disponible: disponibleDe(pieza.cantidad, pieza.reservado ?? 0),
+      bajoMinimo: estaBajoMinimo({
+        cantidad: pieza.cantidad,
+        stockMinimo: pieza.stockMinimo ?? 0,
+        estado: pieza.estado,
+      }),
       estado: pieza.estado as "en_stock" | "pendiente",
     })),
   };
@@ -250,14 +308,24 @@ export function armarMensajes(input: {
   piezas: readonly PiezaParaModelo[];
   ganas: string | null;
   recortado: boolean;
+  bobinas?: readonly BobinaParaModelo[];
 }): { system: string; user: string } {
   const inventario = input.piezas.map((pieza) => ({
     ref: pieza.ref,
     nombre: pieza.nombre.slice(0, 120),
     categoria: pieza.categoria.slice(0, 80),
-    disponible: pieza.cantidad,
+    disponible: pieza.disponible,
+    bajo_minimo: pieza.bajoMinimo,
     estado: pieza.estado === "en_stock" ? "en stock" : "pendiente",
   }));
+  const filamento = (input.bobinas ?? [])
+    .filter((bobina) => bobina.material.trim() && bobina.color.trim())
+    .slice(0, 40)
+    .map((bobina) => ({
+      material: bobina.material.slice(0, 40),
+      color: bobina.color.slice(0, 40),
+      restante_g: bobina.restanteG,
+    }));
 
   const ganas = input.ganas
     ? `Qué tiene ganas de armar: ${JSON.stringify(input.ganas)}`
@@ -274,14 +342,25 @@ export function armarMensajes(input: {
       "Respondé en español rioplatense, corto y concreto.",
       "Reglas:",
       "- componentesUsados.ref tiene que ser un ref del inventario, tal cual (c1, c2, …). No inventes refs ni uses otro id.",
-      "- cantidad es un entero mayor a 0 y no supera el disponible de esa pieza. Si hace falta más, el resto va en componentesFaltantes.",
-      "- componentesFaltantes es texto libre: piezas que no están en el inventario.",
+      "- cantidad es un entero mayor a 0 y no supera el disponible de esa pieza. El disponible ya descuenta lo reservado por otros proyectos.",
+      "- Si hace falta más que el disponible, o la pieza está bajo mínimo, el resto va en componentesFaltantes para reponer.",
+      "- componentesFaltantes es texto libre: piezas que no están o no alcanzan.",
+      "- Si una carcasa o soporte se puede imprimir con el filamento listado, impresion lleva material, color y gramos estimados. Si no, impresion es null.",
+      "- No inventes filamento que no está en la lista.",
       "- dificultad es facil, media o dificil.",
       "- pasos son de 3 a 6 frases cortas.",
       "- No repitas proyectos.",
-      "- Es un plan: no descuenta stock.",
+      "- Es un plan: no descuenta stock ni filamento.",
     ].join("\n"),
-    user: ["Inventario (JSON):", JSON.stringify(inventario), ganas, recorte].filter(Boolean).join("\n"),
+    user: [
+      "Inventario (JSON):",
+      JSON.stringify(inventario),
+      filamento.length > 0 ? `Filamento restante (JSON): ${JSON.stringify(filamento)}` : "No hay filamento cargado.",
+      ganas,
+      recorte,
+    ]
+      .filter(Boolean)
+      .join("\n"),
   };
 }
 
@@ -309,6 +388,7 @@ export async function generarSugerenciasConCliente(
     ganas: string | null;
     modelo: string;
     generadasHoy: number;
+    bobinas?: readonly BobinaParaModelo[];
   },
 ): Promise<{ ok: true; sugerencias: Sugerencia[] } | { ok: false; error: string }> {
   const cupo = puedePedir(input.generadasHoy);
@@ -326,6 +406,7 @@ export async function generarSugerenciasConCliente(
     piezas: seleccion.piezas,
     ganas: input.ganas,
     recortado: seleccion.recortado,
+    bobinas: input.bobinas,
   });
 
   let crudo: unknown;
@@ -377,7 +458,7 @@ export function normalizarSugerencias(
 export function leerSugerenciasGuardadas(raw: unknown): Sugerencia[] | null {
   const parsed = z.array(sugerenciaGuardada).max(MAX_SUGERENCIAS).safeParse(raw);
   if (!parsed.success) return null;
-  return parsed.data;
+  return parsed.data.map((item) => ({ ...item, impresion: item.impresion ?? null }));
 }
 
 export function proyectoDesdeSugerencia(input: {
@@ -446,20 +527,21 @@ function armarSugerencia(
     if (!pieza) continue;
     const pedido = cantidadPedida(linea.cantidad);
     if (pedido === null) continue;
+    const tope = pieza.disponible;
     const actual = usados.get(pieza.id);
     if (actual) {
       actual.pedido += pedido;
-      actual.cantidad = Math.min(actual.pedido, pieza.cantidad);
+      actual.cantidad = Math.min(actual.pedido, tope);
     } else {
       usados.set(pieza.id, {
         pieza,
         pedido,
-        cantidad: Math.min(pedido, pieza.cantidad),
+        cantidad: Math.min(pedido, tope),
       });
     }
   }
 
-  if (usados.size === 0) return null;
+  if ([...usados.values()].every((usado) => usado.cantidad < 1)) return null;
 
   const faltantes = textos(item.componentesFaltantes, 160, 12);
   for (const usado of usados.values()) {
@@ -475,13 +557,16 @@ function armarSugerencia(
     titulo,
     descripcion: item.descripcion.replace(/\s+/g, " ").trim().slice(0, TOPE_NOTAS),
     dificultad: DIFICULTAD_ALIASES[item.dificultad.trim().toLocaleLowerCase("es")] ?? "media",
-    componentesUsados: [...usados.values()].map((usado) => ({
-      componenteId: usado.pieza.id,
-      nombre: usado.pieza.nombre,
-      cantidad: usado.cantidad,
-    })),
+    componentesUsados: [...usados.values()]
+      .filter((usado) => usado.cantidad >= 1)
+      .map((usado) => ({
+        componenteId: usado.pieza.id,
+        nombre: usado.pieza.nombre,
+        cantidad: usado.cantidad,
+      })),
     componentesFaltantes: faltantes.slice(0, 16),
     pasos: textos(item.pasos, 240, 6),
+    impresion: impresionDe(item.impresion),
   };
 }
 
@@ -496,6 +581,12 @@ function notasDeSugerencia(sugerencia: Sugerencia, ausentes: readonly Componente
   }
   if (sugerencia.componentesFaltantes.length > 0) {
     lineas.push("", "Falta:", ...sugerencia.componentesFaltantes.map((item) => `- ${item}`));
+  }
+  if (sugerencia.impresion) {
+    lineas.push(
+      "",
+      `Impresión: ${sugerencia.impresion.material} ${sugerencia.impresion.color}, unos ${sugerencia.impresion.gramos} g.`,
+    );
   }
   if (ausentes.length > 0) {
     lineas.push("", "Ya no están en el inventario:", ...ausentes.map((item) => `- ${item.nombre}`));
@@ -516,6 +607,18 @@ function textos(valores: readonly string[], tope: number, max: number): string[]
     if (salida.length === max) break;
   }
   return salida;
+}
+
+function impresionDe(
+  valor: { material: string; color: string; gramos: number } | null | undefined,
+): ImpresionSugerida | null {
+  if (!valor) return null;
+  const material = valor.material.replace(/\s+/g, " ").trim().slice(0, 40);
+  const color = valor.color.replace(/\s+/g, " ").trim().slice(0, 40);
+  if (!material || !color || !Number.isFinite(valor.gramos) || valor.gramos <= 0 || valor.gramos > 100_000) {
+    return null;
+  }
+  return { material, color, gramos: Math.round(valor.gramos * 100) / 100 };
 }
 
 function cantidadPedida(valor: number): number | null {
