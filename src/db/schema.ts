@@ -366,3 +366,40 @@ export const compraItems = pgTable(
     ),
   ],
 );
+
+/** La máquina del taller. No hay telemetría: solo la ficha y la bitácora. */
+export const impresoras = pgTable("impresoras", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  nombre: text("nombre").notNull(),
+  modelo: text("modelo"),
+  llegada: timestamp("llegada", { withTimezone: true }),
+  notas: text("notas"),
+  ...timestamps(),
+});
+
+export const mantenimientos = pgTable(
+  "mantenimientos",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    impresoraId: uuid("impresora_id").references(() => impresoras.id, { onDelete: "cascade" }),
+    componenteId: uuid("componente_id").references(() => componentes.id, { onDelete: "cascade" }),
+    tipo: text("tipo").notNull(),
+    hechoEn: timestamp("hecho_en", { withTimezone: true }).notNull().defaultNow(),
+    proximoEn: timestamp("proximo_en", { withTimezone: true }),
+    notas: text("notas"),
+    ...timestamps(),
+  },
+  (table) => [
+    index("mantenimientos_impresora_idx").on(table.impresoraId),
+    index("mantenimientos_componente_idx").on(table.componenteId),
+    index("mantenimientos_proximo_idx").on(table.proximoEn),
+    check(
+      "mantenimientos_tipo_ck",
+      sql`${table.tipo} in ('limpieza', 'nozzle', 'lubricacion', 'reparacion', 'firmware', 'otro')`,
+    ),
+    check(
+      "mantenimientos_destino_ck",
+      sql`${table.impresoraId} is not null or ${table.componenteId} is not null`,
+    ),
+  ],
+);
