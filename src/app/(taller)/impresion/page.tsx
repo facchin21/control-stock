@@ -18,6 +18,9 @@ export default function ImpresionPage() {
         description="Bobinas, cola de trabajos y piezas que entran al stock. La impresora no se conecta: los gramos se cargan a mano."
         action={
           <>
+            <Link href="/impresion/mantenimiento" className={secondaryButtonClass}>
+              Mantenimiento
+            </Link>
             <Link href="/impresion/trabajos/nuevo" className={secondaryButtonClass}>
               Nuevo trabajo
             </Link>
