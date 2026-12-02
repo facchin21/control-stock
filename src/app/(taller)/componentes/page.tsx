@@ -6,8 +6,10 @@ import { PageHeader } from "@/components/page-header";
 import { mergeCategorias } from "@/lib/categorias";
 import { firstParam, listHref, pageNumber } from "@/lib/search";
 import { primaryButtonClass, secondaryButtonClass } from "@/lib/styles";
+import { resumenValor } from "@/lib/tablero";
 import { listAlmacenesBreve } from "@/server/almacenes";
 import { listComponentes } from "@/server/componentes";
+import { valorInventario, type ValorEstado } from "@/server/costos";
 
 export const metadata = {
   title: "Componentes",
@@ -56,7 +58,7 @@ async function Listado({ searchParams }: { searchParams: Promise<Search> }) {
   const bajo = firstParam(params.bajo) === "1";
   const almacen = firstParam(params.almacen);
   const ubicacion = firstParam(params.ubicacion);
-  const [result, almacenes] = await Promise.all([
+  const [result, almacenes, valores] = await Promise.all([
     listComponentes({
       q,
       categoria,
@@ -67,9 +69,12 @@ async function Listado({ searchParams }: { searchParams: Promise<Search> }) {
       pagina: String(pageNumber(firstParam(params.pagina))),
     }),
     listAlmacenesBreve(),
+    valorInventario(),
   ]);
 
   return (
+    <div className="space-y-4">
+    <ValorInventario enStock={valores.enStock} pendiente={valores.pendiente} />
     <ComponenteList
       items={result.items}
       total={result.total}
@@ -86,5 +91,27 @@ async function Listado({ searchParams }: { searchParams: Promise<Search> }) {
       ubicacion={ubicacion}
       volver={listHref({ q, categoria, estado, bajo, almacen, ubicacion, page: result.page })}
     />
+    </div>
+  );
+}
+
+function ValorInventario({ enStock, pendiente }: { enStock: ValorEstado; pendiente: ValorEstado }) {
+  const stock = resumenValor(enStock);
+  const compra = resumenValor(pendiente);
+  return (
+    <section aria-label="Valor del inventario" className="grid grid-cols-2 gap-3">
+      <Tarjeta etiqueta="Valor en stock" valor={stock.texto} nota={stock.aviso ?? "Lo que ya está en el banco"} />
+      <Tarjeta etiqueta="Valor pendiente" valor={compra.texto} nota={compra.aviso ?? "Lo que falta llegar"} />
+    </section>
+  );
+}
+
+function Tarjeta({ etiqueta, valor, nota }: { etiqueta: string; valor: string; nota: string }) {
+  return (
+    <div className="rounded-3xl border border-line bg-surface p-4 shadow-card">
+      <p className="text-xs text-muted">{etiqueta}</p>
+      <p className="mt-1 font-mono text-xl leading-none tabular-nums">{valor}</p>
+      <p className={`mt-2 text-xs leading-5 ${nota === "Falta el precio" ? "text-danger-text" : "text-muted"}`}>{nota}</p>
+    </div>
   );
 }

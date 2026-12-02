@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ComponenteImagen } from "@/components/componente-imagen";
 import { EstadoBadge } from "@/components/estado-badge";
 import { useAvisoError } from "@/components/use-aviso-error";
+import { subtotal } from "@/lib/costos";
 import { formatCantidad } from "@/lib/format";
 import type { ArmarState, FaltaStock, LineaState } from "@/lib/proyectos";
 import { fieldClass, primaryButtonClass, quietDangerClass, secondaryButtonClass } from "@/lib/styles";
@@ -112,6 +113,7 @@ export function LineaProyecto({ proyectoId, linea }: { proyectoId: string; linea
         <Stat label="Faltante" value={linea.faltante} danger={faltaStock} />
         <Stat label="Disponible" value={linea.disponible} danger={faltaStock} />
       </dl>
+      <CostoLinea linea={linea} />
       {faltaStock ? (
         <p className="text-sm text-danger-text">No alcanza el stock para armar esta línea.</p>
       ) : null}
@@ -120,6 +122,23 @@ export function LineaProyecto({ proyectoId, linea }: { proyectoId: string; linea
         {linea.descontado > 0 ? <DevolverForm proyectoId={proyectoId} linea={linea} /> : <QuitarForm proyectoId={proyectoId} linea={linea} />}
       </div>
     </article>
+  );
+}
+
+function CostoLinea({ linea }: { linea: LineaVista }) {
+  const plan = subtotal(linea.planificado, linea.precioUnitarioArs);
+  const real = linea.descontado > 0 ? subtotal(linea.descontado, linea.precioUnitarioArs) : null;
+  if (!plan.ok) return <p className="text-sm text-danger-text">Falta precio</p>;
+  return (
+    <p className="text-sm text-muted">
+      Plan <span className="font-mono text-ink tabular-nums">{plan.texto}</span>
+      {real?.ok ? (
+        <>
+          {" · "}
+          Descontado <span className="font-mono text-ink tabular-nums">{real.texto}</span>
+        </>
+      ) : null}
+    </p>
   );
 }
 

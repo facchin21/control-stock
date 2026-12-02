@@ -12,7 +12,7 @@
     "db:seed": "tsx scripts/seed.ts",
     "db:backfill-imagenes": "tsx scripts/backfill-imagenes.ts",
     "db:setup": "npm run db:migrate && npm run db:seed",
-    "test": "node --import tsx --test src/db/connection-string.test.ts src/db/inventario.test.ts src/lib/validators.test.ts src/lib/format.test.ts src/lib/search.test.ts src/lib/aviso.test.ts src/lib/movimientos.test.ts src/lib/mercadolibre.test.ts src/lib/proyectos.test.ts src/lib/almacenes.test.ts src/lib/sugerencias.test.ts src/lib/reposicion.test.ts src/lib/exportar.test.ts src/lib/etiquetas.test.ts src/lib/tablero.test.ts"
+    "test": "node --import tsx --test src/db/connection-string.test.ts src/db/inventario.test.ts src/lib/validators.test.ts src/lib/format.test.ts src/lib/search.test.ts src/lib/aviso.test.ts src/lib/movimientos.test.ts src/lib/mercadolibre.test.ts src/lib/proyectos.test.ts src/lib/almacenes.test.ts src/lib/sugerencias.test.ts src/lib/reposicion.test.ts src/lib/exportar.test.ts src/lib/etiquetas.test.ts src/lib/tablero.test.ts src/lib/costos.test.ts"
   },
   "dependencies": {
     "@vercel/functions": "^3.12.0",
