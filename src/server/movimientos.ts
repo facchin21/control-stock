@@ -13,9 +13,10 @@ import {
 import { clampPage } from "@/lib/search";
 import { isUuid } from "@/lib/validators";
 import { requireUser } from "@/lib/auth";
-import { COMPONENTES_TAG, PAGE_SIZE } from "@/server/componentes";
+import { PAGE_SIZE } from "@/server/componentes";
+import { COMPONENTES_TAG, MOVIMIENTOS_TAG } from "@/lib/tags";
 
-export const MOVIMIENTOS_TAG = "movimientos";
+export { MOVIMIENTOS_TAG };
 const HISTORIAL_EN_FICHA = 50;
 
 export type MovimientoItem = {
@@ -189,6 +190,7 @@ function whereMovimientos(filtros: FiltrosMovimiento): SQL | undefined {
   const conditions: SQL[] = [];
   if (filtros.tipo) conditions.push(eq(movimientos.tipo, filtros.tipo));
   if (filtros.componenteId) conditions.push(eq(movimientos.componenteId, filtros.componenteId));
+  if (filtros.proyectoId) conditions.push(eq(movimientos.proyectoId, filtros.proyectoId));
   if (rango.ok && rango.desde) conditions.push(gte(movimientos.createdAt, rango.desde));
   if (rango.ok && rango.hastaExclusivo) conditions.push(lt(movimientos.createdAt, rango.hastaExclusivo));
   return conditions.length > 0 ? and(...conditions) : undefined;

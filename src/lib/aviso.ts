@@ -15,6 +15,14 @@ const MENSAJE = {
   actualizado: "Componente actualizado.",
   eliminado: "Componente eliminado.",
   sesion: "Cerraste la sesión.",
+  "proyecto-creado": "Proyecto creado.",
+  "proyecto-actualizado": "Proyecto actualizado.",
+  "proyecto-eliminado": "Proyecto eliminado.",
+  linea: "Componente agregado al plan. El stock no cambió.",
+  plan: "Cantidad del plan actualizada.",
+  "linea-quitada": "Componente quitado del plan.",
+  descontado: "Se descontó el faltante del stock.",
+  devuelto: "Las unidades volvieron al stock.",
 } as const;
 
 type AvisoSimple = keyof typeof MENSAJE;
@@ -44,8 +52,8 @@ export function leerAviso(raw: string): AvisoVisible | null {
 
   if (parts.length === 2) {
     const code = parts[0];
-    if (code === "creado" || code === "actualizado" || code === "eliminado" || code === "sesion") {
-      return { id, message: MENSAJE[code] };
+    if (code && Object.hasOwn(MENSAJE, code)) {
+      return { id, message: MENSAJE[code as AvisoSimple] };
     }
     return null;
   }

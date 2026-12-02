@@ -195,8 +195,15 @@ function ItemTitle({ item }: { item: ComponenteListItem }) {
         <p className="text-xs leading-5 text-muted">
           {item.proyectos.length > 0 ? (
             <>
-              <span className="sr-only">Proyecto: </span>
-              {item.proyectos.join(" · ")}
+              <span className="sr-only">{item.proyectos.length === 1 ? "Proyecto: " : "Proyectos: "}</span>
+              {item.proyectos.map((proyecto, index) => (
+                <span key={proyecto.id}>
+                  {index > 0 ? " · " : null}
+                  <Link href={`/proyectos/${proyecto.id}`} className="underline-offset-2 hover:underline">
+                    {proyecto.nombre}
+                  </Link>
+                </span>
+              ))}
             </>
           ) : null}
           {item.proyectos.length > 0 && item.vendedor ? " · " : null}

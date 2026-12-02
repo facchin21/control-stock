@@ -2,7 +2,7 @@
 
 Inventario personal de componentes electrónicos (ESP32, Arduino y el banco de trabajo). Un solo usuario, en español (es-AR).
 
-Incluye el login, el alta, baja y modificación de componentes, y los movimientos de stock con su historial. Las tablas de ubicaciones, proyectos y asignaciones quedan para los pasos siguientes.
+Incluye el login, el alta, baja y modificación de componentes, los movimientos de stock y los proyectos que consumen ese stock. La tabla de ubicaciones queda para el lugar físico.
 
 ## Stack
 
@@ -175,7 +175,7 @@ La semilla carga la cantidad del carrito en los pendientes. Esa cantidad ya est�
 
 El alta define el stock inicial y no crea un movimiento. En un componente que ya existe, la cantidad del formulario queda solo lectura: el stock se cambia con un movimiento.
 
-En la ficha se ven los 50 movimientos más nuevos. `/movimientos` lista todos, de a 50, del más nuevo al más viejo, y filtra por tipo, componente y rango de fechas (días de Argentina, inclusive).
+En la ficha se ven los 50 movimientos más nuevos. `/movimientos` lista todos, de a 50, del más nuevo al más viejo, y filtra por tipo, componente, proyecto y rango de fechas (días de Argentina, inclusive). El filtro de proyecto usa el índice `movimientos_proyecto_idx`, que ya estaba.
 
 ### Migración
 
@@ -191,11 +191,41 @@ Si la base de producción ya corrió esa migración, no hace falta correrla de n
 
 ## Avisos
 
-Un componente creado, actualizado o eliminado, un movimiento (ingreso, egreso o ajuste, con el stock que quedó) y el cierre de sesión aparecen como un toast abajo a la derecha. Los errores de validación y del servidor también: por ejemplo, un egreso sin stock, o no poder leer la foto de Mercado Libre. El error de cada campo sigue al lado del campo. Si la publicación sí tiene foto, otro toast avisa que quedó lista para guardar.
+Un componente creado, actualizado o eliminado, un movimiento (ingreso, egreso o ajuste, con el stock que quedó), un proyecto y el cierre de sesión aparecen como un toast abajo a la derecha. Los errores de validación y del servidor también: por ejemplo, un egreso sin stock, un armado al que le falta una pieza, o no poder leer la foto de Mercado Libre. El error de cada campo sigue al lado del campo. Si la publicación sí tiene foto, otro toast avisa que quedó lista para guardar.
 
-Si la acción redirige, el resultado viaja en el query `aviso` (un código corto, no texto libre). El toaster lo lee, lo muestra y lo saca de la dirección. No consulta la base y no hay migración.
+Si la acción redirige, el resultado viaja en el query `aviso` (un código corto, no texto libre). El toaster lo lee, lo muestra y lo saca de la dirección. No consulta la base.
 
 El toast sigue el modo claro u oscuro del sistema.
+
+## Proyectos
+
+Un proyecto tiene nombre, descripción, estado y notas. El estado es `planificado`, `en_armado` o `terminado` (en la app: Planificado, En armado, Terminado). Lo elegís a mano: armar no lo cambia.
+
+En la página del proyecto se arma el plan. Cada línea es una fila de `asignaciones`: el componente, su foto si tiene, y la cantidad planificada. Agregar, cambiar o quitar una línea no toca el stock. Se puede planear más de lo que hay.
+
+**Armar / Descontar** recorre el faltante de todas las líneas en una sola transacción. Por cada una crea un egreso (`salida`) ligado al proyecto, con la nota `Proyecto X`, y baja el stock. Si a alguna línea no le alcanza, no se escribe ninguna: el toast lo dice y la página marca cuáles faltan. Una línea ya descontada no se vuelve a descontar, aunque el disponible haya quedado en cero.
+
+**Devolver** crea un ingreso (`entrada`) ligado al proyecto, con la nota `Devolución Proyecto X`, y suma esas unidades al stock general. No se puede devolver más de lo descontado. Si el componente sigue `pendiente`, ese ingreso lo pasa a `en_stock`, igual que cualquier otro ingreso.
+
+En cada línea se ve planificado, descontado y faltante. Descontado es la suma de egresos del proyecto menos las devoluciones. Un ajuste no entra en esa cuenta.
+
+La ficha del componente lista los proyectos que lo usan. En el listado, el nombre del proyecto enlaza a su página.
+
+No se puede bajar el plan por debajo de lo descontado, ni quitar una línea, ni borrar el proyecto, mientras haya unidades afuera. Después de devolverlas, el proyecto se puede borrar: los movimientos quedan, con la nota, y `proyecto_id` pasa a nulo.
+
+La semilla no crea proyectos. Troko se carga a mano cuando lleguen las piezas.
+
+### Migración
+
+**Hay que correrla en producción antes de desplegar este cambio.** `0001_imagen_url` (la foto) ya está aplicada. La nueva es `drizzle/0002_proyectos_estado_notas.sql`: agrega `proyectos.notas` y reemplaza el enum `estado_proyecto`.
+
+Los valores viejos (`idea`, `activo`, `pausado`, `terminado`) no se usaban en la app. Si hubiera filas, `activo` pasa a `en_armado` y el resto a `planificado`. El default nuevo es `planificado`.
+
+```bash
+DATABASE_URL_UNPOOLED="postgresql://...sin-pooler..." npm run db:migrate
+```
+
+El build de Vercel no migra solo. Si el código nuevo llega antes que la columna `notas` o el enum, las páginas de proyectos fallan.
 
 ## Modelo
 
@@ -203,12 +233,12 @@ El toast sigue el modo claro u oscuro del sistema.
 | --- | --- | --- |
 | `componentes` | ABM y foto (`imagen_url`, opcional). Estado `en_stock`, `pendiente` o `descartado` | alertas de stock mínimo |
 | `ubicaciones` | solo tabla (`caja` o `cajon`, con padre opcional) | lugar físico |
-| `proyectos` | solo tabla, la semilla la deja vacía | proyectos |
-| `asignaciones` | solo tabla, la semilla no asigna componentes | asignar componentes |
-| `movimientos` | historial (`entrada` ingreso, `salida` egreso, `ajuste`) | — |
+| `proyectos` | ABM. Estado `planificado`, `en_armado` o `terminado`, con notas | — |
+| `asignaciones` | plan del proyecto (cantidad). No descuenta stock | — |
+| `movimientos` | historial. Un egreso o un ingreso puede apuntar a un proyecto | — |
 
 Borrar un componente borra sus asignaciones. Si tiene movimientos, el borrado se rechaza para no perder el historial.
 
 ## Próximos pasos
 
-Alertas de stock mínimo, asignar componentes a proyectos, importar compras de Mercado Libre y ubicación física.
+Alertas de stock mínimo, importar compras de Mercado Libre y ubicación física.

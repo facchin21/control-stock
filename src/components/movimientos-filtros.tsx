@@ -2,6 +2,7 @@
 
 import { fieldClass, primaryButtonClass, secondaryButtonClass } from "@/lib/styles";
 import type { ComponenteOpcion } from "@/server/movimientos";
+import type { ProyectoOpcion } from "@/server/proyectos";
 
 const tipos = [
   { value: "ingreso", label: "Ingreso" },
@@ -12,24 +13,29 @@ const tipos = [
 export function MovimientosFiltros({
   tipo,
   componente,
+  proyecto,
   desde,
   hasta,
   componentes,
+  proyectos,
 }: {
   tipo: string;
   componente: string;
+  proyecto: string;
   desde: string;
   hasta: string;
   componentes: ComponenteOpcion[];
+  proyectos: ProyectoOpcion[];
 }) {
-  const active = Boolean(tipo || componente || desde || hasta);
+  const active = Boolean(tipo || componente || proyecto || desde || hasta);
   const conocido = componentes.some((item) => item.id === componente);
+  const proyectoConocido = proyectos.some((item) => item.id === proyecto);
 
   return (
     <form
       action="/movimientos"
       method="get"
-      className="grid gap-3 md:grid-cols-2 xl:grid-cols-[10rem_minmax(0,1fr)_10rem_10rem_auto] xl:items-end"
+      className="grid gap-3 md:grid-cols-2 xl:grid-cols-3 xl:items-end"
       onChange={(event) => {
         if (event.target instanceof HTMLSelectElement) event.currentTarget.requestSubmit();
       }}
@@ -55,6 +61,20 @@ export function MovimientosFiltros({
           <option value="">Todos</option>
           {componente && !conocido ? <option value={componente}>Componente que ya no está</option> : null}
           {componentes.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.nombre}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="space-y-1.5">
+        <label htmlFor="filtro-proyecto" className="block text-sm font-medium">
+          Proyecto
+        </label>
+        <select id="filtro-proyecto" name="proyecto" defaultValue={proyecto} className={fieldClass}>
+          <option value="">Todos</option>
+          {proyecto && !proyectoConocido ? <option value={proyecto}>Proyecto que ya no está</option> : null}
+          {proyectos.map((item) => (
             <option key={item.id} value={item.id}>
               {item.nombre}
             </option>

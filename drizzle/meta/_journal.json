@@ -15,6 +15,13 @@
       "when": 1796179895967,
       "tag": "0001_imagen_url",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796181221596,
+      "tag": "0002_proyectos_estado_notas",
+      "breakpoints": true
     }
   ]
 }

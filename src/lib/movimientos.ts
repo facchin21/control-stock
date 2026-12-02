@@ -219,6 +219,7 @@ export function parseMovimientoForm(
 export type FiltrosMovimiento = {
   tipo: TipoMovimiento | "";
   componenteId: string;
+  proyectoId: string;
   desde: string;
   hasta: string;
   page: number;
@@ -227,6 +228,7 @@ export type FiltrosMovimiento = {
 export function normalizarFiltrosMovimiento(input: {
   tipo: string;
   componente: string;
+  proyecto: string;
   desde: string;
   hasta: string;
   pagina: string;
@@ -244,6 +246,11 @@ export function normalizarFiltrosMovimiento(input: {
     return { ok: false, error: "Ese componente no existe." };
   }
 
+  const proyectoId = input.proyecto.trim();
+  if (proyectoId && !isUuid(proyectoId)) {
+    return { ok: false, error: "Ese proyecto no existe." };
+  }
+
   const rango = rangoFechas(input.desde, input.hasta);
   if (!rango.ok) return rango;
 
@@ -252,6 +259,7 @@ export function normalizarFiltrosMovimiento(input: {
     filtros: {
       tipo,
       componenteId,
+      proyectoId,
       desde: input.desde.trim(),
       hasta: input.hasta.trim(),
       page: pageNumber(input.pagina.trim()),
@@ -262,6 +270,7 @@ export function normalizarFiltrosMovimiento(input: {
 export function movimientosHref(input: {
   tipo?: string;
   componente?: string;
+  proyecto?: string;
   desde?: string;
   hasta?: string;
   page?: number;
@@ -269,6 +278,7 @@ export function movimientosHref(input: {
   const params = new URLSearchParams();
   if (input.tipo) params.set("tipo", input.tipo);
   if (input.componente) params.set("componente", input.componente);
+  if (input.proyecto) params.set("proyecto", input.proyecto);
   if (input.desde) params.set("desde", input.desde);
   if (input.hasta) params.set("hasta", input.hasta);
   if (input.page && input.page > 1) params.set("pagina", String(input.page));

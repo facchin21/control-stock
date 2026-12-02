@@ -12,9 +12,19 @@ export function isEstadoComponente(value: string): value is EstadoComponente {
   return (ESTADOS_COMPONENTE as readonly string[]).includes(value);
 }
 
-export const ESTADOS_PROYECTO = ["idea", "activo", "pausado", "terminado"] as const;
+export const ESTADOS_PROYECTO = ["planificado", "en_armado", "terminado"] as const;
 
 export type EstadoProyecto = (typeof ESTADOS_PROYECTO)[number];
+
+export const ESTADO_PROYECTO_LABEL: Record<EstadoProyecto, string> = {
+  planificado: "Planificado",
+  en_armado: "En armado",
+  terminado: "Terminado",
+};
+
+export function isEstadoProyecto(value: string): value is EstadoProyecto {
+  return (ESTADOS_PROYECTO as readonly string[]).includes(value);
+}
 
 export const TIPOS_UBICACION = ["caja", "cajon"] as const;
 
