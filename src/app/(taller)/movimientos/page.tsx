@@ -6,7 +6,7 @@ import { MovimientosFiltros } from "@/components/movimientos-filtros";
 import { PageHeader } from "@/components/page-header";
 import { formatCantidad, textoListado } from "@/lib/format";
 import { aliasTipo, movimientosHref, normalizarFiltrosMovimiento } from "@/lib/movimientos";
-import { avisoDe, firstParam } from "@/lib/search";
+import { firstParam } from "@/lib/search";
 import { secondaryButtonClass } from "@/lib/styles";
 import { listComponentesParaFiltro, listMovimientos } from "@/server/movimientos";
 
@@ -20,7 +20,6 @@ type Search = {
   desde?: string | string[];
   hasta?: string | string[];
   pagina?: string | string[];
-  aviso?: string | string[];
 };
 
 export default function MovimientosPage({ searchParams }: { searchParams: Promise<Search> }) {
@@ -50,7 +49,6 @@ async function Listado({ searchParams }: { searchParams: Promise<Search> }) {
     parsed.ok ? listMovimientos(parsed.filtros) : Promise.resolve(null),
     listComponentesParaFiltro(),
   ]);
-  const aviso = avisoDe(firstParam(params.aviso));
   const filtrosVisibles = {
     tipo: parsed.ok ? aliasTipo(parsed.filtros.tipo) : tipo,
     componente: parsed.ok ? parsed.filtros.componenteId : componente,
@@ -60,11 +58,6 @@ async function Listado({ searchParams }: { searchParams: Promise<Search> }) {
 
   return (
     <div className="space-y-4">
-      {aviso ? (
-        <p role="status" className="rounded-2xl bg-ok-bg px-3 py-2 text-sm text-ok">
-          {aviso}
-        </p>
-      ) : null}
       {!parsed.ok ? (
         <p role="alert" className="rounded-2xl bg-danger-bg px-3 py-2 text-sm text-danger-text">
           {parsed.error}

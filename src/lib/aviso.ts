@@ -1,0 +1,70 @@
+import { TIPO_MOVIMIENTO_LABEL, type TipoMovimiento } from "@/lib/estados";
+import { formatCantidad } from "@/lib/format";
+
+/**
+ * Resultado de una acción que redirige.
+ * Viaja en el query `aviso` (código corto, no texto libre) y el toaster lo lee una vez.
+ * Mismo tope de stock que `MAX_CANTIDAD`: el test de avisos los mantiene juntos.
+ */
+const MAX_STOCK = 1_000_000;
+const ID = /^[0-9a-f]{8}$/;
+const STOCK = /^(0|[1-9]\d{0,6})$/;
+
+const MENSAJE = {
+  creado: "Componente creado.",
+  actualizado: "Componente actualizado.",
+  eliminado: "Componente eliminado.",
+  sesion: "Cerraste la sesión.",
+} as const;
+
+type AvisoSimple = keyof typeof MENSAJE;
+
+export type Aviso =
+  | { code: AvisoSimple }
+  | { code: "movimiento"; movimiento: TipoMovimiento; stock: number };
+
+export type AvisoVisible = {
+  id: string;
+  message: string;
+};
+
+export function escribirAviso(aviso: Aviso, id = nuevoId()): string | null {
+  if (!ID.test(id)) return null;
+  if (aviso.code === "movimiento") {
+    if (!Number.isInteger(aviso.stock) || aviso.stock < 0 || aviso.stock > MAX_STOCK) return null;
+    return `${aviso.movimiento}.${aviso.stock}.${id}`;
+  }
+  return `${aviso.code}.${id}`;
+}
+
+export function leerAviso(raw: string): AvisoVisible | null {
+  const parts = raw.split(".");
+  const id = parts.at(-1);
+  if (!id || !ID.test(id)) return null;
+
+  if (parts.length === 2) {
+    const code = parts[0];
+    if (code === "creado" || code === "actualizado" || code === "eliminado" || code === "sesion") {
+      return { id, message: MENSAJE[code] };
+    }
+    return null;
+  }
+
+  if (parts.length === 3) {
+    const [tipo, stockRaw] = parts;
+    if (tipo !== "entrada" && tipo !== "salida" && tipo !== "ajuste") return null;
+    if (!STOCK.test(stockRaw)) return null;
+    const stock = Number(stockRaw);
+    if (stock > MAX_STOCK) return null;
+    return {
+      id,
+      message: `${TIPO_MOVIMIENTO_LABEL[tipo]} registrado. Stock: ${formatCantidad(stock)}.`,
+    };
+  }
+
+  return null;
+}
+
+function nuevoId(): string {
+  return crypto.randomUUID().replaceAll("-", "").slice(0, 8);
+}

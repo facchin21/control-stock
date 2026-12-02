@@ -18,7 +18,6 @@ export function ComponenteList({
   q,
   categoria,
   estado,
-  aviso,
   volver,
 }: {
   items: ComponenteListItem[];
@@ -30,7 +29,6 @@ export function ComponenteList({
   q: string;
   categoria: string;
   estado: string;
-  aviso: string | null;
   volver: string;
 }) {
   const filtered = Boolean(q || categoria || estado);
@@ -39,11 +37,6 @@ export function ComponenteList({
 
   return (
     <div className="space-y-4">
-      {aviso ? (
-        <p role="status" className="rounded-2xl bg-ok-bg px-3 py-2 text-sm text-ok">
-          {aviso}
-        </p>
-      ) : null}
       <FiltrosForm q={q} categoria={categoria} estado={estado} categorias={categorias} />
       <p className="text-sm text-muted">
         {textoListado({

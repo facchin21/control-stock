@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState, type ReactNode } from "react";
+import { useAvisoError } from "@/components/use-aviso-error";
 import { TIPO_MOVIMIENTO_DETALLE } from "@/lib/estados";
 import { formatCantidad } from "@/lib/format";
 import { previsualizarMovimiento } from "@/lib/movimientos";
@@ -28,6 +29,7 @@ export function MovimientoForm({
   volver: string;
 }) {
   const [state, formAction, pending] = useActionState(registrarMovimiento, initialState);
+  useAvisoError(pending, state.error, state.tick);
   const [tipo, setTipo] = useState<(typeof tipos)[number]["value"]>("ingreso");
   const [modo, setModo] = useState<"absoluto" | "delta">("absoluto");
   const [cantidad, setCantidad] = useState("");
@@ -51,11 +53,6 @@ export function MovimientoForm({
     <form action={formAction} className={`${panelClass} space-y-5`}>
       <input type="hidden" name="componenteId" value={componenteId} />
       <input type="hidden" name="volver" value={volver} />
-      {state.error ? (
-        <p role="alert" className="rounded-2xl bg-danger-bg px-3 py-2 text-sm text-danger-text">
-          {state.error}
-        </p>
-      ) : null}
       <div className="grid gap-4 sm:grid-cols-2">
         <Campo id="movimiento-tipo" label="Tipo" error={errors.tipo}>
           <select

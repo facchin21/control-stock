@@ -11,7 +11,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx scripts/seed.ts",
     "db:setup": "npm run db:migrate && npm run db:seed",
-    "test": "node --import tsx --test src/db/inventario.test.ts src/lib/validators.test.ts src/lib/format.test.ts src/lib/search.test.ts src/lib/movimientos.test.ts"
+    "test": "node --import tsx --test src/db/inventario.test.ts src/lib/validators.test.ts src/lib/format.test.ts src/lib/search.test.ts src/lib/aviso.test.ts src/lib/movimientos.test.ts"
   },
   "dependencies": {
     "@vercel/functions": "^3.12.0",
@@ -21,7 +21,8 @@
     "pg": "^8.23.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "sonner": "^2.0.8"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

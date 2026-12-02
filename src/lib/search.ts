@@ -3,17 +3,6 @@ export function firstParam(value: string | string[] | undefined): string {
   return value?.trim() ?? "";
 }
 
-const AVISOS = {
-  guardado: "Componente guardado.",
-  eliminado: "Componente eliminado.",
-  movimiento: "Movimiento registrado.",
-} as const;
-
-export function avisoDe(value: string): string | null {
-  if (value in AVISOS) return AVISOS[value as keyof typeof AVISOS];
-  return null;
-}
-
 export function pageNumber(value: string): number {
   if (!/^[1-9]\d{0,5}$/.test(value)) return 1;
   return Number(value);
