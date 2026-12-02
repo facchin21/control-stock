@@ -19,6 +19,7 @@ import {
 import { isUuid, parseComponenteForm, type FieldErrors } from "@/lib/validators";
 import { getDb } from "@/db";
 import { componentes } from "@/db/schema";
+import { PROYECTOS_TAG } from "@/lib/tags";
 import { COMPONENTES_TAG } from "@/server/componentes";
 import { aplicarMovimiento, MOVIMIENTOS_TAG } from "@/server/movimientos";
 
@@ -149,7 +150,9 @@ export async function deleteComponente(_prev: DeleteState, formData: FormData): 
   }
 
   updateTag(COMPONENTES_TAG);
+  updateTag(PROYECTOS_TAG);
   revalidatePath("/componentes");
+  revalidatePath("/proyectos");
   redirigirConAviso("/componentes", { code: "eliminado" });
 }
 

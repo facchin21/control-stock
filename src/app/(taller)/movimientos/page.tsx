@@ -9,6 +9,7 @@ import { aliasTipo, movimientosHref, normalizarFiltrosMovimiento } from "@/lib/m
 import { firstParam } from "@/lib/search";
 import { secondaryButtonClass } from "@/lib/styles";
 import { listComponentesParaFiltro, listMovimientos } from "@/server/movimientos";
+import { listProyectosParaFiltro } from "@/server/proyectos";
 
 export const metadata = {
   title: "Movimientos",
@@ -17,6 +18,7 @@ export const metadata = {
 type Search = {
   tipo?: string | string[];
   componente?: string | string[];
+  proyecto?: string | string[];
   desde?: string | string[];
   hasta?: string | string[];
   pagina?: string | string[];
@@ -41,17 +43,20 @@ async function Listado({ searchParams }: { searchParams: Promise<Search> }) {
   const params = await searchParams;
   const tipo = firstParam(params.tipo);
   const componente = firstParam(params.componente);
+  const proyecto = firstParam(params.proyecto);
   const desde = firstParam(params.desde);
   const hasta = firstParam(params.hasta);
   const pagina = firstParam(params.pagina);
-  const parsed = normalizarFiltrosMovimiento({ tipo, componente, desde, hasta, pagina });
-  const [resultado, componentes] = await Promise.all([
+  const parsed = normalizarFiltrosMovimiento({ tipo, componente, proyecto, desde, hasta, pagina });
+  const [resultado, componentes, proyectos] = await Promise.all([
     parsed.ok ? listMovimientos(parsed.filtros) : Promise.resolve(null),
     listComponentesParaFiltro(),
+    listProyectosParaFiltro(),
   ]);
   const filtrosVisibles = {
     tipo: parsed.ok ? aliasTipo(parsed.filtros.tipo) : tipo,
     componente: parsed.ok ? parsed.filtros.componenteId : componente,
+    proyecto: parsed.ok ? parsed.filtros.proyectoId : proyecto,
     desde: parsed.ok ? parsed.filtros.desde : desde,
     hasta: parsed.ok ? parsed.filtros.hasta : hasta,
   };
@@ -64,12 +69,14 @@ async function Listado({ searchParams }: { searchParams: Promise<Search> }) {
         </p>
       ) : null}
       <MovimientosFiltros
-        key={`${filtrosVisibles.tipo}|${filtrosVisibles.componente}|${filtrosVisibles.desde}|${filtrosVisibles.hasta}`}
+        key={`${filtrosVisibles.tipo}|${filtrosVisibles.componente}|${filtrosVisibles.proyecto}|${filtrosVisibles.desde}|${filtrosVisibles.hasta}`}
         tipo={filtrosVisibles.tipo}
         componente={filtrosVisibles.componente}
+        proyecto={filtrosVisibles.proyecto}
         desde={filtrosVisibles.desde}
         hasta={filtrosVisibles.hasta}
         componentes={componentes}
+        proyectos={proyectos}
       />
       {resultado ? (
         <>
@@ -78,7 +85,13 @@ async function Listado({ searchParams }: { searchParams: Promise<Search> }) {
               shown: resultado.items.length,
               total: resultado.total,
               matched: resultado.matched,
-              filtered: Boolean(filtrosVisibles.tipo || filtrosVisibles.componente || filtrosVisibles.desde || filtrosVisibles.hasta),
+              filtered: Boolean(
+                filtrosVisibles.tipo ||
+                  filtrosVisibles.componente ||
+                  filtrosVisibles.proyecto ||
+                  filtrosVisibles.desde ||
+                  filtrosVisibles.hasta,
+              ),
               page: resultado.page,
               pageSize: resultado.pageSize,
               singular: "movimiento",

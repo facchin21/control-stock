@@ -20,9 +20,9 @@ import {
 } from "../lib/estados";
 
 /**
- * Modelo del taller. La interfaz usa `componentes` y `movimientos`.
- * Ubicaciones, proyectos y asignaciones quedan para el lugar físico,
- * los proyectos y las alertas.
+ * Modelo del taller. La interfaz usa componentes, movimientos y proyectos.
+ * `asignaciones.cantidad` es el plan: no descuenta stock hasta Armar.
+ * Ubicaciones quedan para el lugar físico.
  */
 
 export const estadoComponente = pgEnum("estado_componente", [...ESTADOS_COMPONENTE]);
@@ -92,7 +92,8 @@ export const proyectos = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     nombre: text("nombre").notNull(),
     descripcion: text("descripcion"),
-    estado: estadoProyecto("estado").notNull().default("activo"),
+    estado: estadoProyecto("estado").notNull().default("planificado"),
+    notas: text("notas"),
     ...timestamps(),
   },
   (table) => [uniqueIndex("proyectos_nombre_uq").on(table.nombre)],

@@ -1,0 +1,4 @@
+/** Etiquetas de `use cache`. `updateTag` en las acciones las invalida. */
+export const COMPONENTES_TAG = "componentes";
+export const MOVIMIENTOS_TAG = "movimientos";
+export const PROYECTOS_TAG = "proyectos";

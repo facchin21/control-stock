@@ -297,6 +297,7 @@ test("los filtros normalizan tipo, componente y página", () => {
   const ok = normalizarFiltrosMovimiento({
     tipo: "ingreso",
     componente: componenteId,
+    proyecto: componenteId,
     desde: "",
     hasta: "",
     pagina: "2",
@@ -304,20 +305,33 @@ test("los filtros normalizan tipo, componente y página", () => {
   assert.equal(ok.ok, true);
   if (!ok.ok) return;
   assert.equal(ok.filtros.tipo, "entrada");
+  assert.equal(ok.filtros.proyectoId, componenteId);
   assert.equal(ok.filtros.page, 2);
 
   const malo = normalizarFiltrosMovimiento({
     tipo: "otro",
     componente: "x",
+    proyecto: "no-es-uuid",
     desde: "",
     hasta: "",
     pagina: "1",
   });
   assert.equal(malo.ok, false);
+
+  const proyectoMalo = normalizarFiltrosMovimiento({
+    tipo: "",
+    componente: "",
+    proyecto: "no-es-uuid",
+    desde: "",
+    hasta: "",
+    pagina: "1",
+  });
+  assert.equal(proyectoMalo.ok, false);
 });
 
 test("el enlace del historial conserva los filtros", () => {
   assert.equal(movimientosHref({}), "/movimientos");
+  assert.equal(movimientosHref({ proyecto: componenteId }), `/movimientos?proyecto=${componenteId}`);
   assert.equal(
     movimientosHref({
       tipo: "egreso",

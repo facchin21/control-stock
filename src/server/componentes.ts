@@ -6,9 +6,10 @@ import { getDb } from "@/db";
 import { asignaciones, componentes, proyectos } from "@/db/schema";
 import { isEstadoComponente, type EstadoComponente } from "@/lib/estados";
 import { clampPage, pageNumber } from "@/lib/search";
+import { COMPONENTES_TAG, PROYECTOS_TAG } from "@/lib/tags";
 import { isUuid } from "@/lib/validators";
 
-export const COMPONENTES_TAG = "componentes";
+export { COMPONENTES_TAG };
 export const PAGE_SIZE = 50;
 
 export type ComponenteListItem = {
@@ -23,7 +24,7 @@ export type ComponenteListItem = {
   url: string | null;
   imagenUrl: string | null;
   estado: EstadoComponente;
-  proyectos: string[];
+  proyectos: { id: string; nombre: string }[];
 };
 
 export type ComponenteDetalle = Omit<ComponenteListItem, "proyectos">;
@@ -56,7 +57,7 @@ export async function listComponentes(filters: ListFilters): Promise<{
 
 async function loadComponentes(filters: NormalizedFilters) {
   "use cache: private";
-  cacheTag(COMPONENTES_TAG);
+  cacheTag(COMPONENTES_TAG, PROYECTOS_TAG);
   // 30s en el cliente: volver al mismo listado no dispara otra función.
   // No se guarda en una caché compartida de Vercel (eso sería de pago).
   cacheLife({ stale: 30, revalidate: 30, expire: 60 });
@@ -203,6 +204,7 @@ function selectPage(db: ReturnType<typeof getDb>, where: SQL | undefined, offset
       url: componentes.url,
       imagenUrl: componentes.imagenUrl,
       estado: componentes.estado,
+      proyectoId: proyectos.id,
       proyectoNombre: proyectos.nombre,
     })
     .from(pagina)
@@ -213,18 +215,32 @@ function selectPage(db: ReturnType<typeof getDb>, where: SQL | undefined, offset
 }
 
 function groupRows(
-  rows: Array<ComponenteDetalle & { proyectoNombre: string | null }>,
+  rows: Array<ComponenteDetalle & { proyectoId: string | null; proyectoNombre: string | null }>,
 ): ComponenteListItem[] {
   const grouped = new Map<string, ComponenteListItem>();
   for (const row of rows) {
     const current = grouped.get(row.id);
+    const proyecto =
+      row.proyectoId && row.proyectoNombre ? { id: row.proyectoId, nombre: row.proyectoNombre } : null;
     if (!current) {
-      const { proyectoNombre, ...item } = row;
-      grouped.set(row.id, { ...item, proyectos: proyectoNombre ? [proyectoNombre] : [] });
+      grouped.set(row.id, {
+        id: row.id,
+        nombre: row.nombre,
+        categoria: row.categoria,
+        descripcion: row.descripcion,
+        cantidad: row.cantidad,
+        stockMinimo: row.stockMinimo,
+        precioUnitarioArs: row.precioUnitarioArs,
+        vendedor: row.vendedor,
+        url: row.url,
+        imagenUrl: row.imagenUrl,
+        estado: row.estado,
+        proyectos: proyecto ? [proyecto] : [],
+      });
       continue;
     }
-    if (row.proyectoNombre && !current.proyectos.includes(row.proyectoNombre)) {
-      current.proyectos.push(row.proyectoNombre);
+    if (proyecto && !current.proyectos.some((item) => item.id === proyecto.id)) {
+      current.proyectos.push(proyecto);
     }
   }
   return [...grouped.values()];
