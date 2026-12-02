@@ -28,6 +28,7 @@ const MENSAJE = {
   "almacen-creado": "Almacén creado.",
   "almacen-actualizado": "Almacén actualizado.",
   "almacen-eliminado": "Almacén eliminado.",
+  bom: "Lista importada al plan. El stock no cambió.",
   ubicacion: "Ubicación guardada. El stock no cambió.",
   "ubicacion-sin": "Ubicación guardada. Queda cantidad sin ubicar. El stock no cambió.",
   "ubicacion-exceso": "Ubicación guardada. Las ubicaciones superan el stock, que no se modificó.",

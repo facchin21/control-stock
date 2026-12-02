@@ -22,6 +22,7 @@ test("un alta, una edición, una baja y el logout tienen texto propio", () => {
     "Proyecto creado en planificado. El stock no cambió.",
   );
   assert.equal(leerAviso(`almacen-creado.${id}`)?.message, "Almacén creado.");
+  assert.equal(leerAviso(`bom.${id}`)?.message, "Lista importada al plan. El stock no cambió.");
   assert.equal(leerAviso(`ubicacion.${id}`)?.message, "Ubicación guardada. El stock no cambió.");
   assert.equal(
     leerAviso(`ubicacion-sin.${id}`)?.message,

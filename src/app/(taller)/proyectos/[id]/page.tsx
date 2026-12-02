@@ -7,12 +7,14 @@ import { EstadoBadge } from "@/components/estado-badge";
 import { EstadoProyectoBadge } from "@/components/estado-proyecto-badge";
 import { FormFallback } from "@/components/fallbacks";
 import { PageHeader } from "@/components/page-header";
+import { ImportarBom } from "@/components/importar-bom";
 import { AgregarComponenteForm, ArmarForm, LineaProyecto } from "@/components/proyecto-lineas";
 import { costoDe } from "@/lib/costos";
 import { formatCantidad } from "@/lib/format";
 import { notaConsumo, planDescuento } from "@/lib/proyectos";
 import { firstParam } from "@/lib/search";
 import { fieldClass, quietButtonClass, secondaryButtonClass } from "@/lib/styles";
+import { catalogoBom } from "@/server/bom";
 import { BUSQUEDA_TOPE, buscarComponentes, getProyecto, lineasDeProyecto } from "@/server/proyectos";
 
 export const metadata = {
@@ -46,10 +48,11 @@ async function Detalle({
 }) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const q = firstParam(query.q).slice(0, 80);
-  const [proyecto, lineas, busqueda] = await Promise.all([
+  const [proyecto, lineas, busqueda, catalogo] = await Promise.all([
     getProyecto(id),
     lineasDeProyecto(id),
     q ? buscarComponentes(q) : Promise.resolve([]),
+    catalogoBom(),
   ]);
   if (!proyecto) notFound();
 
@@ -68,6 +71,7 @@ async function Detalle({
   const planificado = costoDe(lineas.map((linea) => ({ cantidad: linea.planificado, precio: linea.precioUnitarioArs })));
   const descontado = costoDe(lineas.map((linea) => ({ cantidad: linea.descontado, precio: linea.precioUnitarioArs })));
   const huboDescuento = lineas.some((linea) => linea.descontado > 0);
+  const sinCobertura = lineas.filter((linea) => linea.faltante > linea.disponible);
 
   return (
     <div className="space-y-8">
@@ -126,6 +130,19 @@ async function Detalle({
           alerta={huboDescuento && descontado.sinPrecio > 0}
         />
       </section>
+
+      {sinCobertura.length > 0 ? (
+        <p className="rounded-2xl bg-danger-bg px-3 py-2 text-sm leading-6 text-danger-text">
+          {sinCobertura.length === 1 ? "1 línea no alcanza" : `${formatCantidad(sinCobertura.length)} líneas no alcanzan`}{" "}
+          con el stock de hoy.{" "}
+          <Link href="/reposicion" className="font-medium underline underline-offset-2">
+            Ver reposición
+          </Link>
+        </p>
+      ) : lineas.length > 0 ? (
+        <p className="text-sm text-muted">El plan alcanza con el stock de hoy.</p>
+      ) : null}
+      {proyecto.estado !== "terminado" ? <ImportarBom proyectoId={proyecto.id} catalogo={catalogo} /> : null}
 
       <ArmarForm
         proyectoId={proyecto.id}
