@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/page-header";
 import { mergeCategorias } from "@/lib/categorias";
 import { firstParam, listHref, pageNumber } from "@/lib/search";
 import { primaryButtonClass } from "@/lib/styles";
+import { listAlmacenesBreve } from "@/server/almacenes";
 import { listComponentes } from "@/server/componentes";
 
 export const metadata = {
@@ -17,6 +18,8 @@ type Search = {
   categoria?: string | string[];
   estado?: string | string[];
   pagina?: string | string[];
+  almacen?: string | string[];
+  ubicacion?: string | string[];
 };
 
 export default function ComponentesPage({ searchParams }: { searchParams: Promise<Search> }) {
@@ -44,12 +47,19 @@ async function Listado({ searchParams }: { searchParams: Promise<Search> }) {
   const q = firstParam(params.q);
   const categoria = firstParam(params.categoria);
   const estado = firstParam(params.estado);
-  const result = await listComponentes({
-    q,
-    categoria,
-    estado,
-    pagina: String(pageNumber(firstParam(params.pagina))),
-  });
+  const almacen = firstParam(params.almacen);
+  const ubicacion = firstParam(params.ubicacion);
+  const [result, almacenes] = await Promise.all([
+    listComponentes({
+      q,
+      categoria,
+      estado,
+      almacen,
+      ubicacion,
+      pagina: String(pageNumber(firstParam(params.pagina))),
+    }),
+    listAlmacenesBreve(),
+  ]);
 
   return (
     <ComponenteList
@@ -59,10 +69,13 @@ async function Listado({ searchParams }: { searchParams: Promise<Search> }) {
       page={result.page}
       pageSize={result.pageSize}
       categorias={mergeCategorias(result.categorias)}
+      almacenes={almacenes}
       q={q}
       categoria={categoria}
       estado={estado}
-      volver={listHref({ q, categoria, estado, page: result.page })}
+      almacen={almacen}
+      ubicacion={ubicacion}
+      volver={listHref({ q, categoria, estado, almacen, ubicacion, page: result.page })}
     />
   );
 }

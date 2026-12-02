@@ -9,6 +9,7 @@ import {
   numeric,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uniqueIndex,
@@ -23,9 +24,11 @@ import {
 import type { Sugerencia } from "../lib/sugerencias";
 
 /**
- * Modelo del taller. La interfaz usa componentes, movimientos y proyectos.
+ * Modelo del taller. La interfaz usa componentes, movimientos, proyectos y almacenes.
  * `asignaciones.cantidad` es el plan: no descuenta stock hasta Armar.
- * Ubicaciones quedan para el lugar físico.
+ * El lugar físico es almacén → compartimento → `ubicaciones_componente`.
+ * La suma de esas cantidades se compara con el stock del componente y no lo modifica.
+ * La tabla `ubicaciones` queda sin uso en la interfaz.
  */
 
 export const estadoComponente = pgEnum("estado_componente", [...ESTADOS_COMPONENTE]);
@@ -160,4 +163,78 @@ export const sugerenciasGeneraciones = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index("sugerencias_generaciones_created_idx").on(table.createdAt)],
+);
+
+/** Tupper, caja o cajón. `numero` es el contador humano (T-01) y no se reutiliza. */
+export const almacenes = pgTable(
+  "almacenes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    numero: integer("numero")
+      .generatedAlwaysAsIdentity({
+        name: "almacenes_numero_seq",
+        startWith: 1,
+        increment: 1,
+        minValue: 1,
+      })
+      .notNull(),
+    nombre: text("nombre").notNull(),
+    descripcion: text("descripcion"),
+    color: text("color"),
+    fotoUrl: text("foto_url"),
+    ...timestamps(),
+  },
+  (table) => [
+    uniqueIndex("almacenes_numero_uq").on(table.numero),
+    check("almacenes_numero_ck", sql`${table.numero} > 0`),
+    check(
+      "almacenes_color_ck",
+      sql`${table.color} is null or ${table.color} in ('amarillo', 'cobre', 'verde', 'azul', 'rojo', 'violeta', 'piedra')`,
+    ),
+  ],
+);
+
+/** Espacio numerado 1..N dentro de un almacén. El número no se reordena. */
+export const compartimentos = pgTable(
+  "compartimentos",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    almacenId: uuid("almacen_id")
+      .notNull()
+      .references(() => almacenes.id, { onDelete: "cascade" }),
+    numero: integer("numero").notNull(),
+    etiqueta: text("etiqueta"),
+    ...timestamps(),
+  },
+  (table) => [
+    uniqueIndex("compartimentos_almacen_numero_uq").on(table.almacenId, table.numero),
+    index("compartimentos_almacen_idx").on(table.almacenId),
+    check("compartimentos_numero_ck", sql`${table.numero} >= 1`),
+  ],
+);
+
+/**
+ * Cuánto de un componente hay en un compartimento.
+ * Borrar el componente borra sus lugares. Borrar el compartimento se rechaza si hay filas.
+ */
+export const ubicacionesComponente = pgTable(
+  "ubicaciones_componente",
+  {
+    componenteId: uuid("componente_id")
+      .notNull()
+      .references(() => componentes.id, { onDelete: "cascade" }),
+    compartimentoId: uuid("compartimento_id")
+      .notNull()
+      .references(() => compartimentos.id, { onDelete: "restrict" }),
+    cantidad: integer("cantidad").notNull(),
+    ...timestamps(),
+  },
+  (table) => [
+    primaryKey({
+      name: "ubicaciones_componente_pk",
+      columns: [table.componenteId, table.compartimentoId],
+    }),
+    index("ubicaciones_componente_compartimento_idx").on(table.compartimentoId),
+    check("ubicaciones_componente_cantidad_ck", sql`${table.cantidad} > 0`),
+  ],
 );

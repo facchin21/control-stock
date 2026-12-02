@@ -42,7 +42,7 @@ async function main() {
     await db.transaction(async (tx) => {
       if (force) {
         await tx.execute(
-          sql`truncate table sugerencias_generaciones, movimientos, asignaciones, componentes, proyectos restart identity cascade`,
+          sql`truncate table sugerencias_generaciones, movimientos, asignaciones, ubicaciones_componente, componentes, proyectos restart identity cascade`,
         );
       }
 

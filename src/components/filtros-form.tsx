@@ -9,24 +9,30 @@ export function FiltrosForm({
   categoria,
   estado,
   categorias,
+  almacenes,
+  almacen,
+  ubicacion,
 }: {
   q: string;
   categoria: string;
   estado: string;
   categorias: string[];
+  almacenes: { id: string; codigo: string; nombre: string }[];
+  almacen: string;
+  ubicacion: string;
 }) {
-  const active = Boolean(q || categoria || estado);
+  const active = Boolean(q || categoria || estado || almacen || ubicacion);
 
   return (
     <form
       action="/componentes"
       method="get"
-      className="grid min-w-0 gap-3 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_12rem_12rem_auto] lg:items-end"
+      className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3"
       onChange={(event) => {
         if (event.target instanceof HTMLSelectElement) event.currentTarget.requestSubmit();
       }}
     >
-      <div className="min-w-0 space-y-1.5 md:col-span-2 lg:col-span-1">
+      <div className="min-w-0 space-y-1.5 sm:col-span-2 lg:col-span-3">
         <label htmlFor="q" className="block text-sm font-medium">
           Buscar
         </label>
@@ -65,7 +71,29 @@ export function FiltrosForm({
           ))}
         </select>
       </div>
-      <div className="flex flex-col gap-2 sm:flex-row">
+      <div className="min-w-0 space-y-1.5">
+        <label htmlFor="almacen" className="block text-sm font-medium">
+          Almacén
+        </label>
+        <select id="almacen" name="almacen" defaultValue={almacen} className={fieldClass}>
+          <option value="">Todos</option>
+          {almacenes.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.codigo} · {item.nombre}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="min-w-0 space-y-1.5">
+        <label htmlFor="ubicacion" className="block text-sm font-medium">
+          Ubicación
+        </label>
+        <select id="ubicacion" name="ubicacion" defaultValue={ubicacion} className={fieldClass}>
+          <option value="">Todas</option>
+          <option value="sin">Sin ubicar</option>
+        </select>
+      </div>
+      <div className="flex flex-col gap-2 sm:col-span-2 sm:flex-row lg:col-span-3">
         <button type="submit" className={`${primaryButtonClass} w-full sm:w-auto`}>
           Aplicar
         </button>

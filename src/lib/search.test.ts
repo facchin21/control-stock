@@ -24,4 +24,8 @@ test("el enlace del listado conserva los filtros y omite la página 1", () => {
     listHref({ q: "esp", categoria: "sensor", estado: "pendiente", page: 2 }),
     "/componentes?q=esp&categoria=sensor&estado=pendiente&pagina=2",
   );
+  assert.equal(
+    listHref({ almacen: "11111111-1111-4111-8111-111111111111", ubicacion: "sin" }),
+    "/componentes?almacen=11111111-1111-4111-8111-111111111111&ubicacion=sin",
+  );
 });

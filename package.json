@@ -12,7 +12,7 @@
     "db:seed": "tsx scripts/seed.ts",
     "db:backfill-imagenes": "tsx scripts/backfill-imagenes.ts",
     "db:setup": "npm run db:migrate && npm run db:seed",
-    "test": "node --import tsx --test src/db/connection-string.test.ts src/db/inventario.test.ts src/lib/validators.test.ts src/lib/format.test.ts src/lib/search.test.ts src/lib/aviso.test.ts src/lib/movimientos.test.ts src/lib/mercadolibre.test.ts src/lib/proyectos.test.ts src/lib/sugerencias.test.ts"
+    "test": "node --import tsx --test src/db/connection-string.test.ts src/db/inventario.test.ts src/lib/validators.test.ts src/lib/format.test.ts src/lib/search.test.ts src/lib/aviso.test.ts src/lib/movimientos.test.ts src/lib/mercadolibre.test.ts src/lib/proyectos.test.ts src/lib/almacenes.test.ts src/lib/sugerencias.test.ts"
   },
   "dependencies": {
     "@vercel/functions": "^3.12.0",
@@ -21,6 +21,7 @@
     "next": "16.4.6",
     "openai": "^7.68.0",
     "pg": "^8.23.1",
+    "qrcode": "^1.5.4",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "server-only": "^0.0.1",
@@ -31,6 +32,7 @@
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/pg": "^8.23.1",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "dotenv": "^16.6.1",
