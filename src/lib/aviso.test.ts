@@ -16,6 +16,11 @@ test("un alta, una edición, una baja y el logout tienen texto propio", () => {
   assert.equal(leerAviso(`descontado.${id}`)?.message, "Se descontó el faltante del stock.");
   assert.equal(leerAviso(`devuelto.${id}`)?.message, "Las unidades volvieron al stock.");
   assert.equal(leerAviso(`proyecto-creado.${id}`)?.message, "Proyecto creado.");
+  assert.equal(leerAviso(`sugerencias.${id}`)?.message, "Listo. Mirá las ideas. El stock no cambió.");
+  assert.equal(
+    leerAviso(`proyecto-sugerido.${id}`)?.message,
+    "Proyecto creado en planificado. El stock no cambió.",
+  );
 });
 
 test("el movimiento dice el tipo y el stock nuevo", () => {

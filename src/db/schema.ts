@@ -1,9 +1,11 @@
 import { sql } from "drizzle-orm";
 import {
   type AnyPgColumn,
+  boolean,
   check,
   index,
   integer,
+  jsonb,
   numeric,
   pgEnum,
   pgTable,
@@ -18,6 +20,7 @@ import {
   TIPOS_MOVIMIENTO,
   TIPOS_UBICACION,
 } from "../lib/estados";
+import type { Sugerencia } from "../lib/sugerencias";
 
 /**
  * Modelo del taller. La interfaz usa componentes, movimientos y proyectos.
@@ -144,4 +147,17 @@ export const movimientos = pgTable(
       sql`${table.cantidadAnterior} >= 0 and ${table.cantidadPosterior} >= 0`,
     ),
   ],
+);
+
+/** Cada fila es una tanda pedida a propósito. Volver a la página lee la última y no llama al modelo. */
+export const sugerenciasGeneraciones = pgTable(
+  "sugerencias_generaciones",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ganas: text("ganas"),
+    incluirPendientes: boolean("incluir_pendientes").notNull().default(false),
+    sugerencias: jsonb("sugerencias").$type<Sugerencia[]>().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("sugerencias_generaciones_created_idx").on(table.createdAt)],
 );

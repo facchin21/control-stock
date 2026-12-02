@@ -23,6 +23,8 @@ const MENSAJE = {
   "linea-quitada": "Componente quitado del plan.",
   descontado: "Se descontó el faltante del stock.",
   devuelto: "Las unidades volvieron al stock.",
+  sugerencias: "Listo. Mirá las ideas. El stock no cambió.",
+  "proyecto-sugerido": "Proyecto creado en planificado. El stock no cambió.",
 } as const;
 
 type AvisoSimple = keyof typeof MENSAJE;
