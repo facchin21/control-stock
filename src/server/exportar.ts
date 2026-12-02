@@ -5,10 +5,17 @@ import { getDb } from "@/db";
 import {
   almacenes,
   asignaciones,
+  bobinas,
+  compraItems,
+  compras,
   compartimentos,
   componentes,
+  impresoras,
+  mantenimientos,
   movimientos,
   proyectos,
+  sugerenciasGeneraciones,
+  trabajosImpresion,
   ubicacionesComponente,
 } from "@/db/schema";
 import { codigoAlmacen, codigoUbicacion } from "@/lib/almacenes";
@@ -16,11 +23,20 @@ import {
   backupJson,
   csvAlmacenes,
   csvAsignaciones,
+  csvBobinas,
+  csvCompraItems,
   csvCompartimentos,
   csvComponentes,
+  csvCompras,
+  csvImpresoras,
+  csvMantenimientos,
   csvMovimientos,
   csvProyectos,
+  csvReposicion,
+  csvSugerencias,
+  csvTrabajos,
   csvUbicaciones,
+  reposicionDe,
   type ArchivoExportacion,
   type BackupTaller,
   type FilaAlmacen,
@@ -32,7 +48,7 @@ import {
   type FilaUbicacionComponente,
 } from "@/lib/exportar";
 import { requireUser } from "@/lib/auth";
-import { ALMACENES_TAG, COMPONENTES_TAG, MOVIMIENTOS_TAG, PROYECTOS_TAG } from "@/lib/tags";
+import { ALMACENES_TAG, COMPONENTES_TAG, COMPRAS_TAG, IMPRESION_TAG, MOVIMIENTOS_TAG, PROYECTOS_TAG, SUGERENCIAS_TAG } from "@/lib/tags";
 
 export async function contenidoExportacion(
   archivo: ArchivoExportacion,
@@ -58,6 +74,26 @@ function render(archivo: ArchivoExportacion, datos: BackupTaller): string {
       return csvCompartimentos(datos.compartimentos);
     case "ubicaciones":
       return csvUbicaciones(datos.ubicaciones_componente);
+    case "compras":
+      return csvCompras(datos.compras);
+    case "compra_items":
+      return csvCompraItems(datos.compra_items);
+    case "bobinas":
+      return csvBobinas(datos.bobinas);
+    case "trabajos":
+      return csvTrabajos(datos.trabajos_impresion);
+    case "piezas":
+      return csvComponentes(datos.piezas_impresas);
+    case "conteos":
+      return csvMovimientos(datos.conteos);
+    case "impresoras":
+      return csvImpresoras(datos.impresoras);
+    case "mantenimientos":
+      return csvMantenimientos(datos.mantenimientos);
+    case "sugerencias":
+      return csvSugerencias(datos.sugerencias_generaciones);
+    case "reposicion":
+      return csvReposicion(datos.reposicion);
     case "backup":
       return backupJson(datos);
   }
@@ -65,7 +101,7 @@ function render(archivo: ArchivoExportacion, datos: BackupTaller): string {
 
 async function loadExportacion(): Promise<BackupTaller> {
   "use cache: private";
-  cacheTag(COMPONENTES_TAG, MOVIMIENTOS_TAG, PROYECTOS_TAG, ALMACENES_TAG);
+  cacheTag(COMPONENTES_TAG, MOVIMIENTOS_TAG, PROYECTOS_TAG, ALMACENES_TAG, COMPRAS_TAG, IMPRESION_TAG, SUGERENCIAS_TAG);
   cacheLife({ stale: 30, revalidate: 30, expire: 60 });
 
   const db = getDb();
@@ -150,6 +186,9 @@ async function loadExportacion(): Promise<BackupTaller> {
     vendedor: fila.vendedor,
     url: fila.url,
     imagen_url: fila.imagenUrl,
+    datasheet_url: fila.datasheetUrl,
+    encapsulado: fila.encapsulado,
+    sku: fila.sku,
     estado: fila.estado,
     ubicacion_id: fila.ubicacionId,
     creado: iso(fila.createdAt),
@@ -218,8 +257,19 @@ async function loadExportacion(): Promise<BackupTaller> {
     actualizado: iso(fila.actualizado),
   }));
 
+  const [filasCompras, filasItems, filasBobinas, filasTrabajos, filasImpresoras, filasMantenimientos, filasSugerencias] =
+    await Promise.all([
+      loadCompras(db),
+      loadCompraItems(db),
+      loadBobinas(db),
+      loadTrabajos(db),
+      loadImpresoras(db),
+      loadMantenimientos(db),
+      loadSugerencias(db),
+    ]);
+
   return {
-    version: 1,
+    version: 2,
     generado_en: new Date().toISOString(),
     componentes: filasComponentes,
     movimientos: filasMovimientos,
@@ -228,7 +278,164 @@ async function loadExportacion(): Promise<BackupTaller> {
     almacenes: filasAlmacenes,
     compartimentos: filasCompartimentos,
     ubicaciones_componente: filasUbicaciones,
+    compras: filasCompras,
+    compra_items: filasItems,
+    bobinas: filasBobinas,
+    trabajos_impresion: filasTrabajos,
+    piezas_impresas: filasComponentes.filter((fila) => fila.categoria === "pieza_impresa"),
+    conteos: filasMovimientos.filter((fila) => fila.nota === "Conteo físico"),
+    impresoras: filasImpresoras,
+    mantenimientos: filasMantenimientos,
+    sugerencias_generaciones: filasSugerencias,
+    reposicion: reposicionDe(filasComponentes),
   };
+}
+
+function loadCompras(db: ReturnType<typeof getDb>): Promise<BackupTaller["compras"]> {
+  return db
+    .select()
+    .from(compras)
+    .orderBy(desc(compras.compradaEn), asc(compras.id))
+    .then((filas) =>
+      filas.map((fila) => ({
+        id: fila.id,
+        origen: fila.origen,
+        referencia: fila.referencia,
+        total_ars: fila.totalArs,
+        comprada_en: iso(fila.compradaEn),
+        notas: fila.notas,
+        creado: iso(fila.createdAt),
+        actualizado: iso(fila.updatedAt),
+      })),
+    );
+}
+
+function loadCompraItems(db: ReturnType<typeof getDb>): Promise<BackupTaller["compra_items"]> {
+  return db
+    .select()
+    .from(compraItems)
+    .orderBy(asc(compraItems.compraId), asc(compraItems.id))
+    .then((filas) =>
+      filas.map((fila) => ({
+        id: fila.id,
+        compra_id: fila.compraId,
+        componente_id: fila.componenteId,
+        nombre_raw: fila.nombreRaw,
+        cantidad: fila.cantidad,
+        precio_unitario_ars: fila.precioUnitarioArs,
+        url: fila.url,
+        imagen_url: fila.imagenUrl,
+        vendedor: fila.vendedor,
+        creado: iso(fila.createdAt),
+        actualizado: iso(fila.updatedAt),
+      })),
+    );
+}
+
+function loadBobinas(db: ReturnType<typeof getDb>): Promise<BackupTaller["bobinas"]> {
+  return db
+    .select()
+    .from(bobinas)
+    .orderBy(asc(bobinas.material), asc(bobinas.color), asc(bobinas.id))
+    .then((filas) =>
+      filas.map((fila) => ({
+        id: fila.id,
+        marca: fila.marca,
+        material: fila.material,
+        color: fila.color,
+        diametro_mm: fila.diametroMm,
+        peso_neto_inicial_g: fila.pesoNetoInicialG,
+        peso_vacio_g: fila.pesoVacioG,
+        peso_restante_g: fila.pesoRestanteG,
+        precio_ars: fila.precioArs,
+        almacen_id: fila.almacenId,
+        url: fila.url,
+        foto_url: fila.fotoUrl,
+        notas: fila.notas,
+        umbral_alerta_g: fila.umbralAlertaG,
+        estado: fila.estado,
+        creado: iso(fila.createdAt),
+        actualizado: iso(fila.updatedAt),
+      })),
+    );
+}
+
+function loadTrabajos(db: ReturnType<typeof getDb>): Promise<BackupTaller["trabajos_impresion"]> {
+  return db
+    .select()
+    .from(trabajosImpresion)
+    .orderBy(desc(trabajosImpresion.createdAt), asc(trabajosImpresion.id))
+    .then((filas) =>
+      filas.map((fila) => ({
+        id: fila.id,
+        nombre: fila.nombre,
+        bobina_id: fila.bobinaId,
+        proyecto_id: fila.proyectoId,
+        gramos_usados: fila.gramosUsados,
+        costo_ars: fila.costoArs,
+        estado: fila.estado,
+        componente_id: fila.componenteId,
+        cantidad_piezas: fila.cantidadPiezas,
+        stl_url: fila.stlUrl,
+        notas: fila.notas,
+        creado: iso(fila.createdAt),
+        actualizado: iso(fila.updatedAt),
+      })),
+    );
+}
+
+function loadImpresoras(db: ReturnType<typeof getDb>): Promise<BackupTaller["impresoras"]> {
+  return db
+    .select()
+    .from(impresoras)
+    .orderBy(asc(impresoras.nombre), asc(impresoras.id))
+    .then((filas) =>
+      filas.map((fila) => ({
+        id: fila.id,
+        nombre: fila.nombre,
+        modelo: fila.modelo,
+        llegada: fila.llegada ? iso(fila.llegada) : null,
+        notas: fila.notas,
+        creado: iso(fila.createdAt),
+        actualizado: iso(fila.updatedAt),
+      })),
+    );
+}
+
+function loadMantenimientos(db: ReturnType<typeof getDb>): Promise<BackupTaller["mantenimientos"]> {
+  return db
+    .select()
+    .from(mantenimientos)
+    .orderBy(desc(mantenimientos.hechoEn), asc(mantenimientos.id))
+    .then((filas) =>
+      filas.map((fila) => ({
+        id: fila.id,
+        impresora_id: fila.impresoraId,
+        componente_id: fila.componenteId,
+        tipo: fila.tipo,
+        hecho_en: iso(fila.hechoEn),
+        proximo_en: fila.proximoEn ? iso(fila.proximoEn) : null,
+        notas: fila.notas,
+        creado: iso(fila.createdAt),
+        actualizado: iso(fila.updatedAt),
+      })),
+    );
+}
+
+function loadSugerencias(db: ReturnType<typeof getDb>): Promise<BackupTaller["sugerencias_generaciones"]> {
+  return db
+    .select()
+    .from(sugerenciasGeneraciones)
+    .orderBy(desc(sugerenciasGeneraciones.createdAt), asc(sugerenciasGeneraciones.id))
+    .then((filas) =>
+      filas.map((fila) => ({
+        id: fila.id,
+        ganas: fila.ganas,
+        incluir_pendientes: fila.incluirPendientes,
+        sugerencias: JSON.stringify(fila.sugerencias),
+        creado: iso(fila.createdAt),
+      })),
+    );
 }
 
 function iso(value: Date): string {
