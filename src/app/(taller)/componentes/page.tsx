@@ -4,7 +4,7 @@ import { ComponenteList } from "@/components/componente-list";
 import { ListFallback } from "@/components/fallbacks";
 import { PageHeader } from "@/components/page-header";
 import { mergeCategorias } from "@/lib/categorias";
-import { avisoDe, firstParam } from "@/lib/search";
+import { avisoDe, firstParam, pageNumber } from "@/lib/search";
 import { primaryButtonClass } from "@/lib/styles";
 import { listComponentes } from "@/server/componentes";
 
@@ -16,6 +16,7 @@ type Search = {
   q?: string | string[];
   categoria?: string | string[];
   estado?: string | string[];
+  pagina?: string | string[];
   aviso?: string | string[];
 };
 
@@ -44,12 +45,20 @@ async function Listado({ searchParams }: { searchParams: Promise<Search> }) {
   const q = firstParam(params.q);
   const categoria = firstParam(params.categoria);
   const estado = firstParam(params.estado);
-  const result = await listComponentes({ q, categoria, estado });
+  const result = await listComponentes({
+    q,
+    categoria,
+    estado,
+    pagina: String(pageNumber(firstParam(params.pagina))),
+  });
 
   return (
     <ComponenteList
       items={result.items}
       total={result.total}
+      matched={result.matched}
+      page={result.page}
+      pageSize={result.pageSize}
       categorias={mergeCategorias(result.categorias)}
       q={q}
       categoria={categoria}

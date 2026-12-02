@@ -1,7 +1,7 @@
 "use server";
 
 import { eq } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { safeEqual } from "@/lib/safe-equal";
@@ -10,6 +10,7 @@ import { authConfigured } from "@/lib/session-token";
 import { isUuid, parseComponenteForm, type FieldErrors } from "@/lib/validators";
 import { getDb } from "@/db";
 import { componentes } from "@/db/schema";
+import { COMPONENTES_TAG } from "@/server/componentes";
 
 export type LoginState = {
   error?: string;
@@ -91,6 +92,7 @@ export async function saveComponente(_prev: FormState, formData: FormData): Prom
     return { formError: "No se pudo guardar el componente." };
   }
 
+  updateTag(COMPONENTES_TAG);
   revalidatePath("/componentes");
   redirect("/componentes?aviso=guardado");
 }
@@ -114,6 +116,7 @@ export async function deleteComponente(_prev: DeleteState, formData: FormData): 
     return { error: "No se pudo eliminar el componente." };
   }
 
+  updateTag(COMPONENTES_TAG);
   revalidatePath("/componentes");
   redirect("/componentes?aviso=eliminado");
 }

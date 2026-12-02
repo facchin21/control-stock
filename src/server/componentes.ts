@@ -1,10 +1,15 @@
 import "server-only";
-import { and, asc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
+import { cacheLife, cacheTag } from "next/cache";
+import { and, asc, eq, exists, ilike, or, sql, type SQL } from "drizzle-orm";
 import { requireUser } from "@/lib/auth";
 import { getDb } from "@/db";
 import { asignaciones, componentes, proyectos } from "@/db/schema";
 import { isEstadoComponente, type EstadoComponente } from "@/lib/estados";
+import { clampPage, pageNumber } from "@/lib/search";
 import { isUuid } from "@/lib/validators";
+
+export const COMPONENTES_TAG = "componentes";
+export const PAGE_SIZE = 50;
 
 export type ComponenteListItem = {
   id: string;
@@ -20,74 +25,84 @@ export type ComponenteListItem = {
   proyectos: string[];
 };
 
+export type ComponenteDetalle = Omit<ComponenteListItem, "proyectos">;
+
 type ListFilters = {
   q?: string;
   categoria?: string;
   estado?: string;
+  pagina?: string;
+};
+
+type NormalizedFilters = {
+  q: string;
+  categoria: string;
+  estado: EstadoComponente | "";
+  requestedPage: number;
 };
 
 export async function listComponentes(filters: ListFilters): Promise<{
   items: ComponenteListItem[];
   total: number;
+  matched: number;
+  page: number;
+  pageSize: number;
   categorias: string[];
 }> {
   await requireUser();
+  return loadComponentes(normalize(filters));
+}
+
+async function loadComponentes(filters: NormalizedFilters) {
+  "use cache: private";
+  cacheTag(COMPONENTES_TAG);
+  // 30s en el cliente: volver al mismo listado no dispara otra función.
+  // No se guarda en una caché compartida de Vercel (eso sería de pago).
+  cacheLife({ stale: 30, revalidate: 30, expire: 60 });
+
   const db = getDb();
-  const q = filters.q?.trim() ?? "";
-  const categoria = filters.categoria?.trim() ?? "";
-  const estado = filters.estado && isEstadoComponente(filters.estado) ? filters.estado : "";
-  const conditions: SQL[] = [];
+  const where = listWhere(db, filters);
+  const counts = db
+    .select({
+      total: sql<number>`count(*)::int`,
+      matched: where ? sql<number>`count(*) filter (where ${where})::int` : sql<number>`count(*)::int`,
+    })
+    .from(componentes);
+  const categorias = db
+    .selectDistinct({ categoria: componentes.categoria })
+    .from(componentes)
+    .orderBy(asc(componentes.categoria));
+  const firstPage = selectPage(db, where, (filters.requestedPage - 1) * PAGE_SIZE);
 
-  if (q) {
-    const pattern = `%${q.replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
-    const search = or(
-      ilike(componentes.nombre, pattern),
-      ilike(componentes.vendedor, pattern),
-      ilike(componentes.descripcion, pattern),
-      ilike(proyectos.nombre, pattern),
-    );
-    if (search) conditions.push(search);
-  }
-  if (categoria) conditions.push(eq(componentes.categoria, categoria));
-  if (estado) conditions.push(eq(componentes.estado, estado));
-
-  const where = conditions.length > 0 ? and(...conditions) : undefined;
-  const [rows, categoryRows, totalRows] = await Promise.all([
-    db
-      .select({
-        id: componentes.id,
-        nombre: componentes.nombre,
-        categoria: componentes.categoria,
-        descripcion: componentes.descripcion,
-        cantidad: componentes.cantidad,
-        stockMinimo: componentes.stockMinimo,
-        precioUnitarioArs: componentes.precioUnitarioArs,
-        vendedor: componentes.vendedor,
-        url: componentes.url,
-        estado: componentes.estado,
-        proyectoNombre: proyectos.nombre,
-      })
-      .from(componentes)
-      .leftJoin(asignaciones, eq(asignaciones.componenteId, componentes.id))
-      .leftJoin(proyectos, eq(proyectos.id, asignaciones.proyectoId))
-      .where(where)
-      .orderBy(asc(componentes.nombre), asc(proyectos.nombre)),
-    db
-      .selectDistinct({ categoria: componentes.categoria })
-      .from(componentes)
-      .orderBy(asc(componentes.categoria)),
-    db.select({ total: sql<number>`count(*)::int` }).from(componentes),
-  ]);
+  const [countRows, categoryRows, pageRows] = await Promise.all([counts, categorias, firstPage]);
+  const total = Number(countRows[0]?.total ?? 0);
+  const matched = Number(countRows[0]?.matched ?? 0);
+  const page = clampPage(filters.requestedPage, matched, PAGE_SIZE);
+  const rows =
+    page === filters.requestedPage || matched === 0
+      ? pageRows
+      : await selectPage(db, where, (page - 1) * PAGE_SIZE);
 
   return {
     items: groupRows(rows),
-    total: Number(totalRows[0]?.total ?? 0),
+    total,
+    matched,
+    page,
+    pageSize: PAGE_SIZE,
     categorias: categoryRows.map((row) => row.categoria),
   };
 }
 
 export async function listCategorias(): Promise<string[]> {
   await requireUser();
+  return loadCategorias();
+}
+
+async function loadCategorias(): Promise<string[]> {
+  "use cache: private";
+  cacheTag(COMPONENTES_TAG);
+  cacheLife({ stale: 30, revalidate: 30, expire: 60 });
+
   const rows = await getDb()
     .selectDistinct({ categoria: componentes.categoria })
     .from(componentes)
@@ -95,27 +110,107 @@ export async function listCategorias(): Promise<string[]> {
   return rows.map((row) => row.categoria);
 }
 
-export async function getComponente(id: string) {
+export async function getComponente(id: string): Promise<ComponenteDetalle | null> {
   await requireUser();
   if (!isUuid(id)) return null;
-  const [row] = await getDb().select().from(componentes).where(eq(componentes.id, id)).limit(1);
+  return loadComponente(id);
+}
+
+async function loadComponente(id: string): Promise<ComponenteDetalle | null> {
+  "use cache: private";
+  cacheTag(COMPONENTES_TAG);
+  cacheLife({ stale: 30, revalidate: 30, expire: 60 });
+
+  const [row] = await getDb()
+    .select({
+      id: componentes.id,
+      nombre: componentes.nombre,
+      categoria: componentes.categoria,
+      descripcion: componentes.descripcion,
+      cantidad: componentes.cantidad,
+      stockMinimo: componentes.stockMinimo,
+      precioUnitarioArs: componentes.precioUnitarioArs,
+      vendedor: componentes.vendedor,
+      url: componentes.url,
+      estado: componentes.estado,
+    })
+    .from(componentes)
+    .where(eq(componentes.id, id))
+    .limit(1);
   return row ?? null;
 }
 
+function normalize(filters: ListFilters): NormalizedFilters {
+  const estado = filters.estado && isEstadoComponente(filters.estado) ? filters.estado : "";
+  return {
+    q: filters.q?.trim() ?? "",
+    categoria: filters.categoria?.trim() ?? "",
+    estado,
+    requestedPage: pageNumber(filters.pagina?.trim() ?? ""),
+  };
+}
+
+function listWhere(
+  db: ReturnType<typeof getDb>,
+  filters: NormalizedFilters,
+): SQL | undefined {
+  const conditions: SQL[] = [];
+  if (filters.q) {
+    const pattern = `%${filters.q.replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
+    const search = or(
+      ilike(componentes.nombre, pattern),
+      ilike(componentes.vendedor, pattern),
+      ilike(componentes.descripcion, pattern),
+      exists(
+        db
+          .select({ id: asignaciones.id })
+          .from(asignaciones)
+          .innerJoin(proyectos, eq(proyectos.id, asignaciones.proyectoId))
+          .where(
+            and(eq(asignaciones.componenteId, componentes.id), ilike(proyectos.nombre, pattern)),
+          ),
+      ),
+    );
+    if (search) conditions.push(search);
+  }
+  if (filters.categoria) conditions.push(eq(componentes.categoria, filters.categoria));
+  if (filters.estado) conditions.push(eq(componentes.estado, filters.estado));
+  return conditions.length > 0 ? and(...conditions) : undefined;
+}
+
+function selectPage(db: ReturnType<typeof getDb>, where: SQL | undefined, offset: number) {
+  const pagina = db
+    .select({ id: componentes.id })
+    .from(componentes)
+    .where(where)
+    .orderBy(asc(componentes.nombre), asc(componentes.id))
+    .limit(PAGE_SIZE)
+    .offset(offset)
+    .as("pagina");
+
+  return db
+    .select({
+      id: componentes.id,
+      nombre: componentes.nombre,
+      categoria: componentes.categoria,
+      descripcion: componentes.descripcion,
+      cantidad: componentes.cantidad,
+      stockMinimo: componentes.stockMinimo,
+      precioUnitarioArs: componentes.precioUnitarioArs,
+      vendedor: componentes.vendedor,
+      url: componentes.url,
+      estado: componentes.estado,
+      proyectoNombre: proyectos.nombre,
+    })
+    .from(pagina)
+    .innerJoin(componentes, eq(componentes.id, pagina.id))
+    .leftJoin(asignaciones, eq(asignaciones.componenteId, componentes.id))
+    .leftJoin(proyectos, eq(proyectos.id, asignaciones.proyectoId))
+    .orderBy(asc(componentes.nombre), asc(componentes.id), asc(proyectos.nombre));
+}
+
 function groupRows(
-  rows: Array<{
-    id: string;
-    nombre: string;
-    categoria: string;
-    descripcion: string | null;
-    cantidad: number;
-    stockMinimo: number;
-    precioUnitarioArs: string | null;
-    vendedor: string | null;
-    url: string | null;
-    estado: EstadoComponente;
-    proyectoNombre: string | null;
-  }>,
+  rows: Array<ComponenteDetalle & { proyectoNombre: string | null }>,
 ): ComponenteListItem[] {
   const grouped = new Map<string, ComponenteListItem>();
   for (const row of rows) {

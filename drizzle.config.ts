@@ -1,13 +1,11 @@
 import { config } from "dotenv";
 import { defineConfig } from "drizzle-kit";
+import { directDatabaseUrl } from "./src/db/direct-url";
 
 config({ path: ".env" });
 config({ path: ".env.local", override: true });
 
-const url = process.env.DATABASE_URL;
-if (!url) {
-  throw new Error("Falta DATABASE_URL para correr drizzle-kit.");
-}
+const url = directDatabaseUrl();
 
 export default defineConfig({
   schema: "./src/db/schema.ts",

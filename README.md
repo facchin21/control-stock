@@ -8,10 +8,10 @@ Este primer paso deja la base, el login y el alta, baja y modificación de compo
 
 - Next.js (App Router) y TypeScript
 - Tailwind CSS
-- Postgres, con Drizzle ORM y migraciones en `drizzle/`
+- Postgres, con Drizzle ORM, el driver `pg` y migraciones en `drizzle/`
 - Sesión en una cookie firmada (sin tabla de usuarios y sin registro)
 
-La base se conecta con `DATABASE_URL`. Sirve una URL de Neon, de Supabase o de un Postgres local. La app usa el driver `postgres` con prepared statements desactivados, así el pooler de Neon o Supabase (puerto 6543) también funciona.
+La base se conecta con `DATABASE_URL`. En Neon esa URL tiene que ser la pooled (el host incluye `-pooler`). La app abre una sola conexión por instancia, la reutiliza entre pedidos y la cierra a los pocos segundos para que el compute del plan gratis pueda suspenderse. Las migraciones y la semilla usan `DATABASE_URL_UNPOOLED` si está definida: el pooler no mantiene el lock que usa drizzle-kit. En local, una URL normal de Postgres alcanza para las dos.
 
 ## Requisitos
 
@@ -29,7 +29,8 @@ Completá `.env.local`:
 
 | Variable | Obligatoria | Para qué |
 | --- | --- | --- |
-| `DATABASE_URL` | sí | Conexión Postgres. Ejemplo local: `postgresql://usuario:clave@localhost:5432/control_stock` |
+| `DATABASE_URL` | sí | Conexión de la app. En Neon, la URL pooled. Ejemplo local: `postgresql://usuario:clave@localhost:5432/control_stock` |
+| `DATABASE_URL_UNPOOLED` | no | URL directa, sin `-pooler`. La usan `db:migrate` y `db:seed`. Si falta, usan `DATABASE_URL` |
 | `AUTH_USERNAME` | sí | Usuario del login |
 | `AUTH_PASSWORD` | sí | Contraseña del login |
 | `AUTH_SECRET` | sí | Firma la cookie. Mínimo 32 caracteres. Generala con `openssl rand -base64 32` |
@@ -67,7 +68,7 @@ npx tsx scripts/seed.ts --force
 npm run dev
 ```
 
-Abrí [http://localhost:3000](http://localhost:3000). Sin sesión, la app manda al login. Después entra a Componentes.
+Abrí [http://localhost:3000](http://localhost:3000). Sin sesión, la app manda al login. Después entra a Componentes. El listado pide de a 50; con la semilla del carrito entra todo en la primera página.
 
 ```bash
 npm test
@@ -77,18 +78,51 @@ npm run build
 
 ## Deploy en Vercel
 
-1. Creá un proyecto de Vercel con este repositorio.
-2. Creá la base en Neon o Supabase y copiá la connection string.
-3. En Vercel, cargá `DATABASE_URL`, `AUTH_USERNAME`, `AUTH_PASSWORD` y `AUTH_SECRET`. `AUTH_DISPLAY_NAME` es opcional.
-4. Desde tu máquina, con la URL de producción:
+El proyecto `control-stock` está en Vercel (plan Hobby). Un push o un merge, en `main` o en una rama de PR, no despliega solo. `vercel.json` tiene `git.deploymentEnabled` en `false`: Vercel lee esa opción en el commit y no crea el deployment. Siguen funcionando la CLI, un deploy creado a mano en el dashboard y un deploy hook.
+
+No hay GitHub Actions. `npm test`, `npm run lint` y `npm run build` se corren en local. Si más adelante se agrega CI, que haga solo eso y que no llame a `vercel deploy`.
+
+El sitio que ya está publicado no cambia hasta que alguien despliega a mano. El build de Vercel no corre migraciones.
+
+Si el merge que agrega `vercel.json` igual dispara un build, cancelalo. En algunos proyectos Vercel sigue la configuración del último deployment y el silencio arranca en el push siguiente.
+
+### Orden
+
+Primero la base, después el deploy. Si el código nuevo espera una columna que todavía no existe, al revés se rompe.
+
+1. En Vercel, `DATABASE_URL` es la URL pooled de Neon (host con `-pooler`). También tienen que estar `AUTH_USERNAME`, `AUTH_PASSWORD` y `AUTH_SECRET`. `AUTH_DISPLAY_NAME` es opcional. `DATABASE_URL_UNPOOLED` no va en Vercel: solo se usa en tu máquina.
+2. Desde tu máquina, con la URL directa:
 
 ```bash
-DATABASE_URL="postgresql://..." npm run db:migrate
-DATABASE_URL="postgresql://..." npm run db:seed
+npm i -g vercel
+vercel login
+vercel link
+
+DATABASE_URL_UNPOOLED="postgresql://...sin-pooler..." npm run db:migrate
 ```
 
-El build de Vercel no corre las migraciones. Hay que aplicarlas a mano cada vez que cambie `drizzle/`.
-5. Hacé el deploy. El sitio tiene que servirse por HTTPS para que la cookie `Secure` viaje.
+La semilla, una sola vez (no pisa componentes si ya hay):
+
+```bash
+DATABASE_URL_UNPOOLED="postgresql://...sin-pooler..." npm run db:seed
+```
+
+3. Publicá:
+
+```bash
+vercel --prod
+```
+
+El sitio tiene que servirse por HTTPS para que la cookie `Secure` viaje.
+
+### Otras formas de publicar
+
+- Dashboard: en el proyecto, Create Deployment y elegí la rama `main`. Redeploy vuelve a publicar un deployment que ya existe; no toma commits nuevos.
+- Deploy hook: en Project Settings → Git → Deploy Hooks, creá uno para `main` y hacé `POST` a esa URL cuando quieras publicar. No guardes la URL en el repo.
+
+### Región
+
+Las funciones corren en `iad1` (Washington, D.C.), la región de Vercel que corresponde a `aws-us-east-1`. Si la base de Neon se crea en otra región, cambiá `regions` en `vercel.json` por la equivalente antes de desplegar. En Hobby se puede usar una sola región.
 
 La app no se indexa (`robots: noindex`). Igual conviene no publicar la URL.
 
