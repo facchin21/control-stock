@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/page-header";
 import { BannerUbicacion, CodigosUbicacion } from "@/components/ubicacion-marca";
 import { UbicacionesForm } from "@/components/ubicaciones-form";
 import { enlaceSeguro, formatArs, formatCantidad } from "@/lib/format";
+import { cantidadAComprar, estaBajoMinimo } from "@/lib/reposicion";
 import { primaryButtonClass, secondaryButtonClass, stackActionsClass } from "@/lib/styles";
 import { lineasDeComponente, listDestinos } from "@/server/almacenes";
 import { getComponente } from "@/server/componentes";
@@ -37,6 +38,8 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
   ]);
   if (!row) notFound();
   const publicacion = enlaceSeguro(row.url);
+  const bajoMinimo = estaBajoMinimo(row);
+  const aComprar = cantidadAComprar(row.cantidad, row.stockMinimo);
 
   return (
     <div className="space-y-6">
@@ -49,6 +52,14 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,20rem)_1fr] lg:items-start">
         <ComponenteImagen src={row.imagenUrl} alt={`Foto de ${row.nombre}`} size="grande" />
         <div className="space-y-6">
+          {bajoMinimo ? (
+            <p className="rounded-2xl bg-danger-bg px-3 py-2 text-sm leading-6 text-danger-text">
+              Por debajo del mínimo. {aComprar === 1 ? "Falta" : "Faltan"} {formatCantidad(aComprar)}.{" "}
+              <Link href="/reposicion" className="font-medium underline underline-offset-2">
+                Ver reposición
+              </Link>
+            </p>
+          ) : null}
           <dl className="grid gap-4 rounded-3xl border border-line bg-surface p-4 shadow-card sm:grid-cols-2 sm:p-6">
             <Dato etiqueta="Cantidad" valor={formatCantidad(row.cantidad)} mono />
             <Dato etiqueta="Stock mínimo" valor={formatCantidad(row.stockMinimo)} mono />

@@ -17,6 +17,7 @@ type Search = {
   q?: string | string[];
   categoria?: string | string[];
   estado?: string | string[];
+  bajo?: string | string[];
   pagina?: string | string[];
   almacen?: string | string[];
   ubicacion?: string | string[];
@@ -47,6 +48,7 @@ async function Listado({ searchParams }: { searchParams: Promise<Search> }) {
   const q = firstParam(params.q);
   const categoria = firstParam(params.categoria);
   const estado = firstParam(params.estado);
+  const bajo = firstParam(params.bajo) === "1";
   const almacen = firstParam(params.almacen);
   const ubicacion = firstParam(params.ubicacion);
   const [result, almacenes] = await Promise.all([
@@ -54,6 +56,7 @@ async function Listado({ searchParams }: { searchParams: Promise<Search> }) {
       q,
       categoria,
       estado,
+      bajo: bajo ? "1" : "",
       almacen,
       ubicacion,
       pagina: String(pageNumber(firstParam(params.pagina))),
@@ -73,9 +76,10 @@ async function Listado({ searchParams }: { searchParams: Promise<Search> }) {
       q={q}
       categoria={categoria}
       estado={estado}
+      bajo={bajo}
       almacen={almacen}
       ubicacion={ubicacion}
-      volver={listHref({ q, categoria, estado, almacen, ubicacion, page: result.page })}
+      volver={listHref({ q, categoria, estado, bajo, almacen, ubicacion, page: result.page })}
     />
   );
 }

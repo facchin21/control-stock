@@ -199,7 +199,7 @@ export function ComponenteForm({
           id="stockMinimo"
           label="Stock mínimo"
           error={errors.stockMinimo}
-          hint="El aviso de stock bajo llega en un próximo paso. Ahora solo se guarda."
+          hint="Si la cantidad queda por debajo, entra en Reposición. Con 0 no hay aviso."
         >
           <input
             id="stockMinimo"

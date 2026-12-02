@@ -6,6 +6,7 @@ import { NavEstatica, NavPrincipal } from "@/components/nav-principal";
 import { requireUser } from "@/lib/auth";
 import { secondaryButtonClass } from "@/lib/styles";
 import { logout } from "@/server/actions";
+import { contarReposicion } from "@/server/reposicion";
 
 export function Header() {
   return (
@@ -28,7 +29,7 @@ export function Header() {
         </div>
         <div className="order-3 w-full min-w-0 lg:order-2 lg:w-auto">
           <Suspense fallback={<NavEstatica />}>
-            <NavPrincipal />
+            <NavConAviso />
           </Suspense>
         </div>
         <div className="order-4 w-full min-w-0">
@@ -37,6 +38,11 @@ export function Header() {
       </div>
     </header>
   );
+}
+
+async function NavConAviso() {
+  const total = await contarReposicion();
+  return <NavPrincipal reposicion={total} />;
 }
 
 async function UserMenu() {

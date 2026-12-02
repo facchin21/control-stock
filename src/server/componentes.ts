@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { and, asc, eq, exists, ilike, or, sql, type SQL } from "drizzle-orm";
+import { condicionReposicion } from "@/server/reposicion";
 import { requireUser } from "@/lib/auth";
 import { getDb } from "@/db";
 import { asignaciones, compartimentos, componentes, proyectos, ubicacionesComponente } from "@/db/schema";
@@ -36,6 +37,7 @@ type ListFilters = {
   q?: string;
   categoria?: string;
   estado?: string;
+  bajo?: string;
   pagina?: string;
   almacen?: string;
   ubicacion?: string;
@@ -45,6 +47,7 @@ type NormalizedFilters = {
   q: string;
   categoria: string;
   estado: EstadoComponente | "";
+  bajo: boolean;
   requestedPage: number;
   almacen: string;
   sinUbicar: boolean;
@@ -156,6 +159,7 @@ function normalize(filters: ListFilters): NormalizedFilters {
     q: filters.q?.trim() ?? "",
     categoria: filters.categoria?.trim() ?? "",
     estado,
+    bajo: filters.bajo === "1",
     requestedPage: pageNumber(filters.pagina?.trim() ?? ""),
     almacen: filters.almacen && isUuid(filters.almacen) ? filters.almacen : "",
     sinUbicar: filters.ubicacion === "sin",
@@ -209,6 +213,10 @@ function listWhere(
       from ${ubicacionesComponente}
       where ${ubicacionesComponente.componenteId} = ${componentes.id}
     ), 0)`);
+  }
+  if (filters.bajo) {
+    const bajo = condicionReposicion();
+    if (bajo) conditions.push(bajo);
   }
   return conditions.length > 0 ? and(...conditions) : undefined;
 }

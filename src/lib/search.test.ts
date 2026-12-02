@@ -28,4 +28,5 @@ test("el enlace del listado conserva los filtros y omite la página 1", () => {
     listHref({ almacen: "11111111-1111-4111-8111-111111111111", ubicacion: "sin" }),
     "/componentes?almacen=11111111-1111-4111-8111-111111111111&ubicacion=sin",
   );
+  assert.equal(listHref({ bajo: true }), "/componentes?bajo=1");
 });
