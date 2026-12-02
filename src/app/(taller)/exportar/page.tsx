@@ -9,7 +9,7 @@ const archivos = [
   {
     href: "/exportar/archivo/componentes",
     titulo: "Componentes",
-    detalle: "Id, nombre, stock, mínimo, precio y estado.",
+    detalle: "Id, nombre, stock, mínimo, precio, ficha técnica y estado.",
   },
   {
     href: "/exportar/archivo/movimientos",
@@ -42,9 +42,59 @@ const archivos = [
     detalle: "Cantidad de un componente en un compartimento.",
   },
   {
+    href: "/exportar/archivo/compras",
+    titulo: "Compras",
+    detalle: "Cada importación, con origen, total y fecha.",
+  },
+  {
+    href: "/exportar/archivo/compra_items",
+    titulo: "Ítems de compra",
+    detalle: "Líneas de cada compra, con precio y enlace.",
+  },
+  {
+    href: "/exportar/archivo/bobinas",
+    titulo: "Bobinas",
+    detalle: "Material, color, peso restante y precio.",
+  },
+  {
+    href: "/exportar/archivo/trabajos",
+    titulo: "Trabajos de impresión",
+    detalle: "Gramos, costo, estado y la pieza resultante.",
+  },
+  {
+    href: "/exportar/archivo/piezas",
+    titulo: "Piezas impresas",
+    detalle: "Componentes de categoría pieza impresa.",
+  },
+  {
+    href: "/exportar/archivo/conteos",
+    titulo: "Conteos físicos",
+    detalle: "Ajustes anotados como conteo. No hay una tabla aparte.",
+  },
+  {
+    href: "/exportar/archivo/impresoras",
+    titulo: "Impresoras",
+    detalle: "Nombre, modelo y notas de cada máquina.",
+  },
+  {
+    href: "/exportar/archivo/mantenimientos",
+    titulo: "Mantenimientos",
+    detalle: "Bitácora de la impresora y de las herramientas.",
+  },
+  {
+    href: "/exportar/archivo/sugerencias",
+    titulo: "Sugerencias",
+    detalle: "Cada tanda pedida, con el JSON de las ideas.",
+  },
+  {
+    href: "/exportar/archivo/reposicion",
+    titulo: "Reposición",
+    detalle: "Lo que está por debajo del mínimo y cuánto comprar.",
+  },
+  {
     href: "/exportar/archivo/backup",
     titulo: "Backup JSON",
-    detalle: "Las mismas tablas, en un solo archivo. No restaura solo.",
+    detalle: "Las mismas hojas, en un solo archivo. No restaura solo.",
   },
 ];
 
@@ -54,7 +104,7 @@ export default function ExportarPage() {
       <PageHeader
         eyebrow="Copia"
         title="Exportar"
-        description="Bajá el inventario para una planilla o para guardarlo. Las columnas quedan fijas, con id, y las fechas van en UTC. No incluye sugerencias ni la tabla vieja de ubicaciones."
+        description="Bajá el inventario para una planilla o para guardarlo. Las columnas quedan fijas, con id, y las fechas van en UTC. El backup es la versión 2 e incluye compras, filamento, mantenimiento y sugerencias. La tabla vieja de ubicaciones no entra."
       />
       <ul className="space-y-3">
         {archivos.map((archivo) => (

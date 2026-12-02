@@ -42,6 +42,11 @@ async function Lista() {
     <div className="space-y-4">
       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         <CopiarReposicion texto={texto} disabled={items.length === 0} />
+        {/* El archivo se descarga: un Link de Next lo trataría como página. */}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a href="/exportar/archivo/reposicion" className={`${secondaryButtonClass} w-full sm:w-auto`}>
+          Descargar CSV
+        </a>
         <Link href="/componentes?bajo=1" className={`${secondaryButtonClass} w-full sm:w-auto`}>
           Ver en el listado
         </Link>
