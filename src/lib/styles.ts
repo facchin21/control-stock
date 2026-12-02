@@ -5,8 +5,7 @@ export const primaryButtonClass = `inline-flex h-11 items-center justify-center 
 
 export const secondaryButtonClass = `inline-flex h-11 items-center justify-center rounded-full border border-line bg-surface px-4 text-sm font-medium text-ink transition-colors hover:bg-line/50 ${focus}`;
 
-export const dangerButtonClass =
-  "inline-flex h-11 items-center justify-center rounded-full bg-[#8f2d2d] px-4 text-sm font-medium text-white transition-colors hover:bg-[#742424] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8f2d2d] focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:cursor-not-allowed disabled:opacity-60";
+export const dangerButtonClass = `inline-flex h-11 items-center justify-center rounded-full bg-danger px-4 text-sm font-medium text-on-danger transition-colors hover:bg-danger-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:cursor-not-allowed disabled:opacity-60`;
 
 export const quietDangerClass = `inline-flex h-10 items-center justify-center rounded-full px-3 text-sm font-medium text-danger-text transition-colors hover:bg-danger-bg ${focus}`;
 

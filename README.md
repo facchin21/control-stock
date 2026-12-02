@@ -1,4 +1,4 @@
-# Taller — control de stock
+# Taller de Fermín — control de stock
 
 Inventario personal de componentes electrónicos (ESP32, Arduino y el banco de trabajo). Un solo usuario, en español (es-AR).
 

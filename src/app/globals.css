@@ -1,48 +1,34 @@
 @import "tailwindcss";
 @import "sonner/dist/styles.css";
 
+/*
+ * Paleta oscura de https://ferminfacchinq.com ([data-theme=dark]):
+ * fondo #0a0a0a, texto #fafafa, apagado #a1a1a6, acento #facc15, foco #facc15.
+ * --line es más claro que el filete del sitio (#29292c, 1.36:1 contra el fondo)
+ * para que bordes de inputs, botones y tablas lleguen a WCAG 1.4.11 (3:1).
+ */
 :root {
-  --bg: #f3efe6;
-  --surface: #fffdf8;
-  --ink: #1c1916;
-  --muted: #6f675e;
-  --line: #e4dcd0;
-  --accent: #0d6b56;
-  --accent-strong: #0a5646;
-  --on-accent: #f3fff9;
-  --copper: #8a431c;
-  --copper-bg: #f8e6d8;
-  --ok: #0d6b56;
-  --ok-bg: #e5f5ef;
-  --danger: #8f2d2d;
-  --danger-bg: #fbeaea;
-  --danger-text: #8f2d2d;
-  --stone: #5c564e;
-  --stone-bg: #ece7df;
-  --shadow: 0 1px 2px rgb(28 25 22 / 0.05), 0 16px 40px rgb(28 25 22 / 0.06);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #141210;
-    --surface: #211e1a;
-    --ink: #f4efe6;
-    --muted: #b7aea3;
-    --line: #3a342c;
-    --accent: #3dbe9a;
-    --accent-strong: #67d4b4;
-    --on-accent: #06281f;
-    --copper: #f0b07a;
-    --copper-bg: #3a2a1e;
-    --ok: #8ee0c6;
-    --ok-bg: #16352c;
-    --danger: #f0b4b4;
-    --danger-bg: #3a1e1e;
-    --danger-text: #f3c1c1;
-    --stone: #d2c8bb;
-    --stone-bg: #2c2824;
-    --shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 16px 40px rgb(0 0 0 / 0.28);
-  }
+  color-scheme: dark;
+  --bg: #0a0a0a;
+  --surface: #121212;
+  --ink: #fafafa;
+  --muted: #a1a1a6;
+  --line: #6f6f73;
+  --accent: #facc15;
+  --accent-strong: #eab308;
+  --on-accent: #0a0a0a;
+  --copper: #fde68a;
+  --copper-bg: #3f2a06;
+  --ok: #86efac;
+  --ok-bg: #052e16;
+  --danger: #d32f2f;
+  --danger-strong: #c62828;
+  --on-danger: #fafafa;
+  --danger-bg: #3f1214;
+  --danger-text: #fecaca;
+  --stone: #e4e4e7;
+  --stone-bg: #27272a;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.45), 0 16px 40px rgb(0 0 0 / 0.4);
 }
 
 @theme inline {
@@ -59,13 +45,20 @@
   --color-ok: var(--ok);
   --color-ok-bg: var(--ok-bg);
   --color-danger: var(--danger);
+  --color-danger-strong: var(--danger-strong);
+  --color-on-danger: var(--on-danger);
   --color-danger-bg: var(--danger-bg);
   --color-danger-text: var(--danger-text);
   --color-stone: var(--stone);
   --color-stone-bg: var(--stone-bg);
-  --font-sans: var(--font-ibm-sans), "Segoe UI", sans-serif;
-  --font-mono: var(--font-ibm-mono), ui-monospace, monospace;
+  --font-sans: var(--font-inter), Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "Segoe UI Mono", monospace;
   --shadow-card: var(--shadow);
+}
+
+html {
+  color-scheme: dark;
+  background: var(--bg);
 }
 
 body {
@@ -75,7 +68,20 @@ body {
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--accent) 30%, transparent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus,
+select:-webkit-autofill {
+  -webkit-text-fill-color: var(--ink);
+  caret-color: var(--ink);
+  box-shadow: 0 0 0 1000px var(--bg) inset;
 }
 
 .skip-link {
@@ -85,6 +91,7 @@ body {
   z-index: 50;
   transform: translateY(-150%);
   border-radius: 999px;
+  border: 1px solid var(--accent);
   background: var(--surface);
   color: var(--ink);
   padding: 0.5rem 1rem;
@@ -107,25 +114,32 @@ dialog.componente-dialog {
 }
 
 dialog.componente-dialog::backdrop {
-  background: rgb(20 16 12 / 0.48);
+  background: rgb(0 0 0 / 0.72);
 }
 
 [data-sonner-toaster] {
-  font-family: var(--font-sans), "Segoe UI", sans-serif;
+  font-family: var(--font-sans), Inter, "Segoe UI", sans-serif;
   --border-radius: 1rem;
 }
 
-[data-sonner-toaster][data-sonner-theme="light"],
 [data-sonner-toaster][data-sonner-theme="dark"] {
   --normal-bg: var(--surface);
+  --normal-bg-hover: color-mix(in srgb, var(--ink) 8%, var(--surface));
   --normal-border: var(--line);
+  --normal-border-hover: var(--ink);
   --normal-text: var(--ink);
   --success-bg: var(--ok-bg);
-  --success-border: var(--line);
+  --success-border: var(--ok);
   --success-text: var(--ok);
   --error-bg: var(--danger-bg);
-  --error-border: var(--line);
+  --error-border: var(--danger-text);
   --error-text: var(--danger-text);
+  --warning-bg: var(--copper-bg);
+  --warning-border: var(--copper);
+  --warning-text: var(--copper);
+  --info-bg: var(--surface);
+  --info-border: var(--accent);
+  --info-text: var(--ink);
 }
 
 [data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
