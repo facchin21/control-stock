@@ -43,6 +43,7 @@ const MENSAJE = {
   "trabajo-fallido": "Trabajo fallido. Se descontó lo perdido.",
   "trabajo-eliminado": "Trabajo quitado de la cola.",
   "compra-importada": "Compra cargada. El stock sumó los ingresos.",
+  conteo: "Conteo guardado. Lo que cambió quedó como ajuste.",
 } as const;
 
 type AvisoSimple = keyof typeof MENSAJE;

@@ -8,6 +8,7 @@ import { EstadoProyectoBadge } from "@/components/estado-proyecto-badge";
 import { FormFallback } from "@/components/fallbacks";
 import { PageHeader } from "@/components/page-header";
 import { BannerUbicacion, CodigosUbicacion } from "@/components/ubicacion-marca";
+import { ConteoComponente } from "@/components/conteo-componente";
 import { UbicacionesForm } from "@/components/ubicaciones-form";
 import { subtotal } from "@/lib/costos";
 import { enlaceSeguro, formatArs, formatCantidad } from "@/lib/format";
@@ -147,6 +148,11 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
         </div>
         <BannerUbicacion stock={row.cantidad} cantidades={lineas.map((linea) => linea.cantidad)} />
         <UbicacionesForm componenteId={row.id} lineas={lineas} destinos={destinos} />
+        <div className="space-y-2 border-t border-line pt-4">
+          <h3 className="text-sm font-medium">Contar este componente</h3>
+          <p className="text-sm text-muted">La cantidad real reemplaza el stock. Los compartimentos no se mueven solos.</p>
+          <ConteoComponente id={row.id} cantidad={row.cantidad} />
+        </div>
       </section>
       <section aria-labelledby="titulo-proyectos" className="space-y-3">
         <div className="space-y-1">
