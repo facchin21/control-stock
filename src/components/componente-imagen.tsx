@@ -7,13 +7,13 @@ import { urlDeImagenGuardada } from "@/lib/mercadolibre";
 const marco = {
   mini: "h-12 w-12 shrink-0 rounded-xl",
   previa: "h-28 w-28 shrink-0 rounded-2xl",
-  grande: "aspect-square w-full max-w-sm rounded-3xl",
+  grande: "mx-auto aspect-square w-full max-w-64 rounded-3xl sm:max-w-sm",
 } as const;
 
 const tamanos = {
   mini: "48px",
   previa: "112px",
-  grande: "(min-width: 1024px) 384px, 100vw",
+  grande: "(min-width: 640px) 384px, 256px",
 } as const;
 
 export function ComponenteImagen({

@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { useAvisoError } from "@/components/use-aviso-error";
 import type { DeleteProyectoState } from "@/lib/proyectos";
-import { dangerButtonClass, quietDangerClass, secondaryButtonClass } from "@/lib/styles";
+import { dangerButtonClass, quietDangerClass, secondaryButtonClass, stackActionsClass } from "@/lib/styles";
 import { deleteProyecto } from "@/server/proyecto-actions";
 
 const initialState: DeleteProyectoState = {};
@@ -52,7 +52,7 @@ export function DeleteProyectoButton({ id, nombre }: { id: string; nombre: strin
               {state.error}
             </p>
           ) : null}
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <div className={stackActionsClass}>
             <button type="button" className={secondaryButtonClass} onClick={() => setOpen(false)}>
               Cancelar
             </button>

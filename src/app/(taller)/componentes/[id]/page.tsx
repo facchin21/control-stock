@@ -8,7 +8,7 @@ import { EstadoProyectoBadge } from "@/components/estado-proyecto-badge";
 import { FormFallback } from "@/components/fallbacks";
 import { PageHeader } from "@/components/page-header";
 import { enlaceSeguro, formatArs, formatCantidad } from "@/lib/format";
-import { primaryButtonClass, secondaryButtonClass } from "@/lib/styles";
+import { primaryButtonClass, secondaryButtonClass, stackActionsClass } from "@/lib/styles";
 import { getComponente } from "@/server/componentes";
 import { usosDeComponente } from "@/server/proyectos";
 
@@ -64,11 +64,11 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
               </dd>
             </div>
           </dl>
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <Link href="/componentes" className={secondaryButtonClass}>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <Link href="/componentes" className={`${secondaryButtonClass} w-full sm:w-auto`}>
               Volver
             </Link>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className={stackActionsClass}>
               <DeleteComponenteButton id={row.id} nombre={row.nombre} />
               <Link href={`/componentes/${row.id}/editar`} className={primaryButtonClass}>
                 Editar

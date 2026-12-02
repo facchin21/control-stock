@@ -97,7 +97,7 @@ export function LineaProyecto({ proyectoId, linea }: { proyectoId: string; linea
           <div className="min-w-0 space-y-1">
             <Link
               href={`/componentes/${linea.componenteId}`}
-              className="font-medium underline-offset-2 hover:underline"
+              className="font-medium break-words underline-offset-2 hover:underline"
             >
               {linea.nombre}
             </Link>
@@ -134,10 +134,10 @@ export function AgregarComponenteForm({
   useAvisoError(pending, state.error, state.tick);
 
   return (
-    <form action={formAction} className="flex flex-wrap items-end gap-2">
+    <form action={formAction} className="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end">
       <input type="hidden" name="proyectoId" value={proyectoId} />
       <input type="hidden" name="componenteId" value={componenteId} />
-      <div className="space-y-1">
+      <div className="w-full space-y-1 sm:w-auto">
         <label htmlFor={`agregar-${componenteId}`} className="block text-xs font-medium text-muted">
           Cantidad
         </label>
@@ -150,10 +150,10 @@ export function AgregarComponenteForm({
           step={1}
           defaultValue={1}
           required
-          className={`${fieldClass} w-24`}
+          className={`${fieldClass} w-full sm:w-24`}
         />
       </div>
-      <button type="submit" className={secondaryButtonClass} disabled={pending}>
+      <button type="submit" className={`${secondaryButtonClass} w-full sm:w-auto`} disabled={pending}>
         {pending ? "Agregando…" : "Agregar al plan"}
       </button>
     </form>
@@ -165,10 +165,10 @@ function CantidadForm({ proyectoId, linea }: { proyectoId: string; linea: LineaV
   useAvisoError(pending, state.error, state.tick);
 
   return (
-    <form action={formAction} className="flex flex-wrap items-end gap-2">
+    <form action={formAction} className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-end">
       <input type="hidden" name="proyectoId" value={proyectoId} />
       <input type="hidden" name="componenteId" value={linea.componenteId} />
-      <div className="space-y-1">
+      <div className="w-full space-y-1 sm:w-auto">
         <label htmlFor={`plan-${linea.id}`} className="block text-xs font-medium text-muted">
           Cambiar planificado
         </label>
@@ -181,10 +181,10 @@ function CantidadForm({ proyectoId, linea }: { proyectoId: string; linea: LineaV
           step={1}
           defaultValue={linea.planificado}
           required
-          className={`${fieldClass} w-28`}
+          className={`${fieldClass} w-full sm:w-28`}
         />
       </div>
-      <button type="submit" className={secondaryButtonClass} disabled={pending}>
+      <button type="submit" className={`${secondaryButtonClass} w-full sm:w-auto`} disabled={pending}>
         {pending ? "Guardando…" : "Guardar"}
       </button>
     </form>
@@ -196,10 +196,10 @@ function DevolverForm({ proyectoId, linea }: { proyectoId: string; linea: LineaV
   useAvisoError(pending, state.error, state.tick);
 
   return (
-    <form action={formAction} className="flex flex-wrap items-end gap-2">
+    <form action={formAction} className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-end">
       <input type="hidden" name="proyectoId" value={proyectoId} />
       <input type="hidden" name="componenteId" value={linea.componenteId} />
-      <div className="space-y-1">
+      <div className="w-full space-y-1 sm:w-auto">
         <label htmlFor={`devolver-${linea.id}`} className="block text-xs font-medium text-muted">
           Devolver al stock
         </label>
@@ -213,10 +213,10 @@ function DevolverForm({ proyectoId, linea }: { proyectoId: string; linea: LineaV
           step={1}
           defaultValue={linea.descontado}
           required
-          className={`${fieldClass} w-28`}
+          className={`${fieldClass} w-full sm:w-28`}
         />
       </div>
-      <button type="submit" className={secondaryButtonClass} disabled={pending}>
+      <button type="submit" className={`${secondaryButtonClass} w-full sm:w-auto`} disabled={pending}>
         {pending ? "Devolviendo…" : "Devolver"}
       </button>
     </form>
@@ -228,10 +228,10 @@ function QuitarForm({ proyectoId, linea }: { proyectoId: string; linea: LineaVis
   useAvisoError(pending, state.error, state.tick);
 
   return (
-    <form action={formAction} className="flex flex-wrap items-center gap-2">
+    <form action={formAction} className="flex w-full sm:w-auto">
       <input type="hidden" name="proyectoId" value={proyectoId} />
       <input type="hidden" name="componenteId" value={linea.componenteId} />
-      <button type="submit" className={quietDangerClass} disabled={pending}>
+      <button type="submit" className={`${quietDangerClass} w-full sm:w-auto`} disabled={pending}>
         {pending ? "Quitando…" : "Quitar"}
       </button>
     </form>

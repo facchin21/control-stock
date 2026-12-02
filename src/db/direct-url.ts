@@ -1,3 +1,5 @@
+import { normalizeConnectionString } from "./connection-string";
+
 /**
  * URL para drizzle-kit y la semilla. En Neon tiene que ser la conexión directa:
  * el pooler (PgBouncer en modo transaction) no mantiene el advisory lock de las migraciones.
@@ -10,5 +12,5 @@ export function directDatabaseUrl(): string {
       "Falta DATABASE_URL. Para migrar contra Neon, definí DATABASE_URL_UNPOOLED con la URL directa, sin -pooler.",
     );
   }
-  return url;
+  return normalizeConnectionString(url);
 }

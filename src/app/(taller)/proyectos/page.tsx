@@ -47,7 +47,7 @@ async function Listado() {
         <ul className="space-y-3">
           {proyectos.map((proyecto) => (
             <li key={proyecto.id}>
-              <article className="space-y-3 rounded-3xl border border-line bg-surface p-4 shadow-card">
+              <article className="min-w-0 space-y-3 rounded-3xl border border-line bg-surface p-4 shadow-card">
                 <div className="flex flex-wrap items-center gap-2">
                   <EstadoProyectoBadge estado={proyecto.estado} />
                   <span className="text-xs text-muted">
@@ -56,7 +56,7 @@ async function Listado() {
                   </span>
                 </div>
                 <div className="space-y-1">
-                  <h2 className="text-lg font-semibold leading-6">
+                  <h2 className="text-lg font-semibold leading-6 break-words">
                     <Link href={`/proyectos/${proyecto.id}`} className="underline-offset-2 hover:underline">
                       {proyecto.nombre}
                     </Link>

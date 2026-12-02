@@ -5,7 +5,7 @@ import { useAvisoError } from "@/components/use-aviso-error";
 import { TIPO_MOVIMIENTO_DETALLE } from "@/lib/estados";
 import { formatCantidad } from "@/lib/format";
 import { previsualizarMovimiento } from "@/lib/movimientos";
-import { fieldClass, panelClass, primaryButtonClass } from "@/lib/styles";
+import { fieldClass, panelClass, primaryButtonClass, stackActionsClass } from "@/lib/styles";
 import { registrarMovimiento, type MovimientoState } from "@/server/actions";
 import type { EstadoComponente } from "@/lib/estados";
 
@@ -50,7 +50,7 @@ export function MovimientoForm({
           : "Unidades que entran.";
 
   return (
-    <form action={formAction} className={`${panelClass} space-y-5`}>
+    <form action={formAction} className={`${panelClass} min-w-0 space-y-5`}>
       <input type="hidden" name="componenteId" value={componenteId} />
       <input type="hidden" name="volver" value={volver} />
       <div className="grid gap-4 sm:grid-cols-2">
@@ -154,7 +154,7 @@ export function MovimientoForm({
           {estado === "pendiente" && vista.estado === "en_stock" ? " Pasa a en stock." : null}
         </p>
       ) : null}
-      <div className="flex justify-end">
+      <div className={stackActionsClass}>
         <button type="submit" className={primaryButtonClass} disabled={pending}>
           {pending ? "Registrando…" : "Registrar movimiento"}
         </button>

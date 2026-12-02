@@ -59,6 +59,7 @@
 html {
   color-scheme: dark;
   background: var(--bg);
+  overflow-x: clip;
 }
 
 body {
@@ -104,13 +105,38 @@ select:-webkit-autofill {
 
 dialog.componente-dialog {
   margin: auto;
-  width: min(100% - 2rem, 28rem);
+  width: min(100% - 1.5rem, 28rem);
+  max-height: calc(100dvh - 1.5rem);
+  overflow: auto;
   border: 1px solid var(--line);
-  border-radius: 1.5rem;
+  border-radius: 1.25rem;
   background: var(--surface);
   color: var(--ink);
-  padding: 1.25rem;
+  padding: 1rem;
   box-shadow: var(--shadow);
+}
+
+@media (min-width: 640px) {
+  dialog.componente-dialog {
+    width: min(100% - 2rem, 28rem);
+    border-radius: 1.5rem;
+    padding: 1.25rem;
+  }
+}
+
+@media (max-width: 480px) {
+  [data-sonner-toaster] {
+    left: 16px !important;
+    right: 16px !important;
+    width: auto !important;
+    transform: none !important;
+  }
+
+  [data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+  }
 }
 
 dialog.componente-dialog::backdrop {
