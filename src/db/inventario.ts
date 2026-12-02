@@ -1,4 +1,4 @@
-import type { EstadoComponente, EstadoProyecto } from "../lib/estados";
+import type { EstadoComponente } from "../lib/estados";
 
 const ESTADOS_ORIGEN = {
   "en carrito": "pendiente",
@@ -13,13 +13,6 @@ export type InventarioItem = {
   vendedor: string | null;
   url: string | null;
   estado: Extract<EstadoComponente, "pendiente" | "descartado">;
-  proyecto: string | null;
-};
-
-export type SeedProyecto = {
-  nombre: string;
-  descripcion: string;
-  estado: Extract<EstadoProyecto, "idea" | "activo">;
 };
 
 export type SeedComponente = InventarioItem & {
@@ -28,7 +21,6 @@ export type SeedComponente = InventarioItem & {
 };
 
 export type SeedPlan = {
-  proyectos: SeedProyecto[];
   componentes: SeedComponente[];
 };
 
@@ -63,7 +55,6 @@ export function parseInventario(data: unknown): InventarioItem[] {
       );
     }
 
-    const proyecto = optionalString(row.proyecto);
     return {
       nombre,
       categoria: requiredString(row.categoria, index, "categoria").toLocaleLowerCase("es-AR"),
@@ -72,29 +63,12 @@ export function parseInventario(data: unknown): InventarioItem[] {
       vendedor: optionalString(row.vendedor),
       url: optionalString(row.url),
       estado: ESTADOS_ORIGEN[estadoOrigen as keyof typeof ESTADOS_ORIGEN],
-      proyecto,
     };
   });
 }
 
 export function buildSeedPlan(items: readonly InventarioItem[]): SeedPlan {
-  const proyectos = new Map<string, SeedProyecto>();
-
-  for (const item of items) {
-    if (!item.proyecto || proyectos.has(item.proyecto)) continue;
-    const estado = item.proyecto.includes("(posible)") ? "idea" : "activo";
-    proyectos.set(item.proyecto, {
-      nombre: item.proyecto,
-      estado,
-      descripcion:
-        estado === "idea"
-          ? "Figura como posible en el carrito de Mercado Libre del 1 dic 2026. Todavía no está confirmado."
-          : "Mencionado en el carrito de Mercado Libre del 1 dic 2026.",
-    });
-  }
-
   return {
-    proyectos: [...proyectos.values()].sort((a, b) => a.nombre.localeCompare(b.nombre, "es")),
     componentes: items.map((item) => ({
       ...item,
       stockMinimo: 0,

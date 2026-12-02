@@ -16,13 +16,11 @@ test("el carrito se siembra como pendiente y los sacados como descartado", () =>
   assert.equal(items.filter((item) => item.estado === "pendiente").length, 29);
   assert.equal(items.filter((item) => item.estado === "descartado").length, 3);
   assert.equal(plan.componentes.length, 32);
-  assert.ok(plan.proyectos.some((proyecto) => proyecto.nombre === "Troko" && proyecto.estado === "activo"));
-  assert.ok(plan.proyectos.some((proyecto) => proyecto.estado === "idea"));
+  assert.equal("proyectos" in plan, false);
 
   const drv = plan.componentes.find((item) => item.nombre.includes("DRV8825"));
   assert.ok(drv);
   assert.equal(drv.estado, "descartado");
-  assert.equal(drv.proyecto, null);
   assert.equal(drv.stockMinimo, 0);
 
   const sinUrl = plan.componentes.find((item) => item.nombre.startsWith("Kit RFID"));
@@ -32,7 +30,6 @@ test("el carrito se siembra como pendiente y los sacados como descartado", () =>
 
   const esp32 = plan.componentes.find((item) => item.nombre.includes("N16R8 2 USB-C"));
   assert.equal(esp32?.estado, "pendiente");
-  assert.equal(esp32?.proyecto, "Troko");
   assert.equal(esp32?.cantidad, 1);
 });
 

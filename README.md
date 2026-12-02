@@ -51,10 +51,9 @@ La semilla lee `data/inventario.json` (carrito de Mercado Libre del 1 dic 2026, 
 - `en carrito` se guarda como `pendiente`
 - `descartado` se guarda como `descartado`
 - `cantidad` es la cantidad del carrito; el stock mínimo queda en 0
-- cada texto de `proyecto` se crea como proyecto. Si dice «(posible)», el proyecto queda en `idea`
-- la relación componente–proyecto se guarda en `asignaciones` (todavía no se edita en la pantalla)
+- no crea proyectos ni asignaciones: los componentes quedan sin proyecto. Troko todavía no existe porque las piezas no llegaron
 
-Si ya hay componentes o proyectos, la semilla no pisa nada. Para reemplazar componentes, proyectos, asignaciones y movimientos:
+Si ya hay componentes, la semilla no pisa nada. Para volver a cargar y vaciar proyectos, asignaciones y movimientos:
 
 ```bash
 npx tsx scripts/seed.ts --force
@@ -99,8 +98,8 @@ La app no se indexa (`robots: noindex`). Igual conviene no publicar la URL.
 | --- | --- | --- |
 | `componentes` | ABM. Estado `en_stock`, `pendiente` o `descartado` | alertas de stock mínimo |
 | `ubicaciones` | solo tabla (`caja` o `cajon`, con padre opcional) | lugar físico |
-| `proyectos` | se siembran, sin pantalla | proyectos |
-| `asignaciones` | se siembran, se muestran solo lectura | asignar componentes |
+| `proyectos` | solo tabla, la semilla la deja vacía | proyectos |
+| `asignaciones` | solo tabla, la semilla no asigna componentes | asignar componentes |
 | `movimientos` | solo tabla (`entrada`, `salida`, `ajuste`) | historial |
 
 Borrar un componente borra sus asignaciones. Si tiene movimientos, el borrado se rechaza para no perder el historial.
