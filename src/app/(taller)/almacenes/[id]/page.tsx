@@ -72,6 +72,9 @@ async function Detalle({
           ) : null}
         </div>
         <div className={stackActionsClass}>
+          <Link href={`/almacenes/${almacen.id}/contar`} className={secondaryButtonClass}>
+            Contar
+          </Link>
           <Link href={`/almacenes/${almacen.id}/etiqueta`} className={secondaryButtonClass}>
             Etiqueta
           </Link>
