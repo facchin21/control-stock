@@ -23,3 +23,15 @@ export type TipoUbicacion = (typeof TIPOS_UBICACION)[number];
 export const TIPOS_MOVIMIENTO = ["entrada", "salida", "ajuste"] as const;
 
 export type TipoMovimiento = (typeof TIPOS_MOVIMIENTO)[number];
+
+export const TIPO_MOVIMIENTO_LABEL: Record<TipoMovimiento, string> = {
+  entrada: "Ingreso",
+  salida: "Egreso",
+  ajuste: "Ajuste",
+};
+
+export const TIPO_MOVIMIENTO_DETALLE: Record<TipoMovimiento, string> = {
+  entrada: "Compra o llegada",
+  salida: "Uso o consumo",
+  ajuste: "Corrección de conteo",
+};

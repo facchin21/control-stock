@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { clampPage, listHref, pageNumber } from "./search";
+import { avisoDe, clampPage, listHref, pageNumber } from "./search";
 
 test("la página del listado arranca en 1", () => {
   assert.equal(pageNumber(""), 1);
@@ -15,6 +15,11 @@ test("una página de más se recorta a la última", () => {
   assert.equal(clampPage(3, 120, 50), 3);
   assert.equal(clampPage(4, 120, 50), 3);
   assert.equal(clampPage(2, 0, 50), 1);
+});
+
+test("el aviso de un movimiento tiene texto", () => {
+  assert.equal(avisoDe("movimiento"), "Movimiento registrado.");
+  assert.equal(avisoDe("otro"), null);
 });
 
 test("el enlace del listado conserva los filtros y omite la página 1", () => {
