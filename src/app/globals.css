@@ -85,6 +85,47 @@ select:-webkit-autofill {
   box-shadow: 0 0 0 1000px var(--bg) inset;
 }
 
+/*
+ * La flecha nativa queda pegada al borde y cambia de forma según el navegador.
+ * El chevron propio deja 12px a la derecha, igual que el padding del texto,
+ * y reserva espacio para que el valor no se meta debajo.
+ */
+select:not([multiple]):not([size]) {
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 6.25 8 10.25 12 6.25' stroke='%23a1a1a6' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --select-chevron-active: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 6.25 8 10.25 12 6.25' stroke='%23fafafa' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 2.5rem;
+  background-image: var(--select-chevron);
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem 1rem;
+  cursor: pointer;
+}
+
+select:not([multiple]):not([size]):hover:not(:disabled),
+select:not([multiple]):not([size]):focus-visible {
+  background-image: var(--select-chevron-active);
+}
+
+select:not([multiple]):not([size]):disabled {
+  cursor: not-allowed;
+}
+
+select:not([multiple]):not([size])::-ms-expand {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  select:not([multiple]):not([size]) {
+    -webkit-appearance: auto;
+    appearance: auto;
+    padding-right: 0.75rem;
+    background-image: none;
+    cursor: auto;
+  }
+}
+
 .skip-link {
   position: absolute;
   left: 1rem;

@@ -20,5 +20,6 @@ const controlClass =
   "w-full min-w-0 max-w-full rounded-xl border border-line bg-bg px-3 text-base text-ink outline-none transition-shadow placeholder:text-muted/80 focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60";
 
 export const fieldClass = `${controlClass} h-11`;
+export const selectClass = `${fieldClass} select-field`;
 export const textareaClass = `${controlClass} min-h-28 py-2`;
 export const panelClass = "rounded-3xl border border-line bg-surface p-4 shadow-card sm:p-6";
