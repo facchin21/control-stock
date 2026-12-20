@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { useAvisoError } from "@/components/use-aviso-error";
 import { TIPO_MANTENIMIENTO_LABEL, TIPOS_MANTENIMIENTO } from "@/lib/mantenimiento";
-import { fieldClass, panelClass, primaryButtonClass, textareaClass } from "@/lib/styles";
+import { fieldClass, panelClass, primaryButtonClass, selectClass, textareaClass } from "@/lib/styles";
 import { saveImpresora, saveMantenimiento, type MantenimientoState } from "@/server/mantenimiento-actions";
 
 const initial: MantenimientoState = {};
@@ -47,7 +47,7 @@ export function BitacoraForm({
       <h2 className="text-lg font-semibold">Anotar mantenimiento</h2>
       <label className="block space-y-1 text-sm">
         Tipo
-        <select name="tipo" className={fieldClass} defaultValue="limpieza">
+        <select name="tipo" className={selectClass} defaultValue="limpieza">
           {TIPOS_MANTENIMIENTO.map((tipo) => (
             <option key={tipo} value={tipo}>
               {TIPO_MANTENIMIENTO_LABEL[tipo]}
@@ -57,7 +57,7 @@ export function BitacoraForm({
       </label>
       <label className="block space-y-1 text-sm">
         Impresora
-        <select name="impresoraId" className={fieldClass} defaultValue={impresoras[0]?.id ?? ""}>
+        <select name="impresoraId" className={selectClass} defaultValue={impresoras[0]?.id ?? ""}>
           <option value="">Sin impresora</option>
           {impresoras.map((item) => (
             <option key={item.id} value={item.id}>
@@ -68,7 +68,7 @@ export function BitacoraForm({
       </label>
       <label className="block space-y-1 text-sm">
         Herramienta
-        <select name="componenteId" className={fieldClass} defaultValue="">
+        <select name="componenteId" className={selectClass} defaultValue="">
           <option value="">Sin herramienta</option>
           {herramientas.map((item) => (
             <option key={item.id} value={item.id}>

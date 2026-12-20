@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { useAvisoError } from "@/components/use-aviso-error";
 import { textoGramos, type ImpresionFormState } from "@/lib/impresion";
-import { fieldClass, panelClass, primaryButtonClass, secondaryButtonClass } from "@/lib/styles";
+import { fieldClass, panelClass, primaryButtonClass, secondaryButtonClass, selectClass } from "@/lib/styles";
 import { deleteTrabajo, finishTrabajo, moverTrabajo } from "@/server/impresion-actions";
 
 const initialState: ImpresionFormState = {};
@@ -86,7 +86,7 @@ export function CerrarTrabajo({
                   <label htmlFor="componenteId" className="block text-sm font-medium">
                     Sumar a un componente
                   </label>
-                  <select id="componenteId" name="componenteId" defaultValue="" className={fieldClass}>
+                  <select id="componenteId" name="componenteId" defaultValue="" className={selectClass}>
                     <option value="">Crear uno nuevo con el nombre del trabajo</option>
                     {componentes.map((item) => (
                       <option key={item.id} value={item.id}>

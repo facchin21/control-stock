@@ -13,7 +13,7 @@ import {
   type AlmacenFormState,
   type AlmacenFormValues,
 } from "@/lib/almacenes";
-import { fieldClass, panelClass, primaryButtonClass, secondaryButtonClass, textareaClass } from "@/lib/styles";
+import { fieldClass, panelClass, primaryButtonClass, secondaryButtonClass, selectClass, textareaClass } from "@/lib/styles";
 import { saveAlmacen } from "@/server/almacen-actions";
 
 const initialState: AlmacenFormState = {};
@@ -92,7 +92,7 @@ export function AlmacenForm({
             onChange={update("color")}
             aria-invalid={Boolean(errors.color)}
             aria-describedby={describedBy("color", true, errors.color)}
-            className={fieldClass}
+            className={selectClass}
           >
             <option value="">Sin color</option>
             {COLORES_ALMACEN.map((color) => (

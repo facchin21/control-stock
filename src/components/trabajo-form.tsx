@@ -4,7 +4,7 @@ import { useActionState, useState, type ChangeEvent, type ReactNode } from "reac
 import Link from "next/link";
 import { useAvisoError } from "@/components/use-aviso-error";
 import { textoGramos, type ImpresionFormState } from "@/lib/impresion";
-import { fieldClass, panelClass, primaryButtonClass, secondaryButtonClass, textareaClass } from "@/lib/styles";
+import { fieldClass, panelClass, primaryButtonClass, secondaryButtonClass, selectClass, textareaClass } from "@/lib/styles";
 import { saveTrabajo } from "@/server/impresion-actions";
 
 const initialState: ImpresionFormState = {};
@@ -47,7 +47,7 @@ export function TrabajoForm({
           <input id="nombre" name="nombre" value={values.nombre} onChange={update("nombre")} required maxLength={200} className={fieldClass} />
         </Field>
         <Field id="bobinaId" label="Bobina" error={errors.bobinaId} className="sm:col-span-2">
-          <select id="bobinaId" name="bobinaId" value={values.bobinaId} onChange={update("bobinaId")} required className={fieldClass}>
+          <select id="bobinaId" name="bobinaId" value={values.bobinaId} onChange={update("bobinaId")} required className={selectClass}>
             {bobinas.length === 0 ? <option value="">No hay bobinas activas</option> : null}
             {bobinas.map((item) => (
               <option key={item.id} value={item.id}>
@@ -57,7 +57,7 @@ export function TrabajoForm({
           </select>
         </Field>
         <Field id="proyectoId" label="Proyecto" error={errors.proyectoId}>
-          <select id="proyectoId" name="proyectoId" value={values.proyectoId} onChange={update("proyectoId")} className={fieldClass}>
+          <select id="proyectoId" name="proyectoId" value={values.proyectoId} onChange={update("proyectoId")} className={selectClass}>
             <option value="">Sin proyecto</option>
             {proyectos.map((item) => (
               <option key={item.id} value={item.id}>
@@ -73,7 +73,7 @@ export function TrabajoForm({
           <input id="cantidadPiezas" name="cantidadPiezas" inputMode="numeric" value={values.cantidadPiezas} onChange={update("cantidadPiezas")} className={fieldClass} />
         </Field>
         <Field id="estado" label="Estado" error={errors.estado}>
-          <select id="estado" name="estado" value={values.estado} onChange={update("estado")} className={fieldClass}>
+          <select id="estado" name="estado" value={values.estado} onChange={update("estado")} className={selectClass}>
             <option value="en_cola">En cola</option>
             <option value="imprimiendo">Imprimiendo</option>
           </select>

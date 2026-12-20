@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useAvisoError } from "@/components/use-aviso-error";
 import { alcanzaStock, coincidir, parsearBom, type FilaBom, type PiezaBom } from "@/lib/bom";
 import { formatCantidad } from "@/lib/format";
-import { fieldClass, primaryButtonClass, secondaryButtonClass, textareaClass } from "@/lib/styles";
+import { primaryButtonClass, secondaryButtonClass, selectClass, textareaClass } from "@/lib/styles";
 import { importarBom, type BomState } from "@/server/bom-actions";
 
 const inicial: BomState = {};
@@ -131,7 +131,7 @@ export function ImportarBom({ proyectoId, catalogo }: { proyectoId: string; cata
                     <span className="text-xs text-muted">Qué hacer</span>
                     <select
                       value={vista.accion}
-                      className={fieldClass}
+                      className={selectClass}
                       onChange={(event) => {
                         const accion = event.target.value as Accion;
                         setVistas((actual) =>
