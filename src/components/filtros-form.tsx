@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ESTADO_LABEL, ESTADOS_COMPONENTE } from "@/lib/estados";
-import { fieldClass, primaryButtonClass, secondaryButtonClass } from "@/lib/styles";
+import { fieldClass, primaryButtonClass, secondaryButtonClass, selectClass } from "@/lib/styles";
 
 export function FiltrosForm({
   q,
@@ -54,7 +54,7 @@ export function FiltrosForm({
         <label htmlFor="categoria" className="block text-sm font-medium">
           Categoría
         </label>
-        <select id="categoria" name="categoria" defaultValue={categoria} className={fieldClass}>
+        <select id="categoria" name="categoria" defaultValue={categoria} className={selectClass}>
           <option value="">Todas</option>
           {categorias.map((item) => (
             <option key={item} value={item}>
@@ -67,7 +67,7 @@ export function FiltrosForm({
         <label htmlFor="estado" className="block text-sm font-medium">
           Estado
         </label>
-        <select id="estado" name="estado" defaultValue={estado} className={fieldClass}>
+        <select id="estado" name="estado" defaultValue={estado} className={selectClass}>
           <option value="">Todos</option>
           {ESTADOS_COMPONENTE.map((item) => (
             <option key={item} value={item}>
@@ -80,7 +80,7 @@ export function FiltrosForm({
         <label htmlFor="almacen" className="block text-sm font-medium">
           Almacén
         </label>
-        <select id="almacen" name="almacen" defaultValue={almacen} className={fieldClass}>
+        <select id="almacen" name="almacen" defaultValue={almacen} className={selectClass}>
           <option value="">Todos</option>
           {almacenes.map((item) => (
             <option key={item.id} value={item.id}>
@@ -93,7 +93,7 @@ export function FiltrosForm({
         <label htmlFor="ubicacion" className="block text-sm font-medium">
           Ubicación
         </label>
-        <select id="ubicacion" name="ubicacion" defaultValue={ubicacion} className={fieldClass}>
+        <select id="ubicacion" name="ubicacion" defaultValue={ubicacion} className={selectClass}>
           <option value="">Todas</option>
           <option value="sin">Sin ubicar</option>
         </select>

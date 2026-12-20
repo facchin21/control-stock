@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useAvisoError } from "@/components/use-aviso-error";
 import { codigoAlmacen, type UbicacionState } from "@/lib/almacenes";
 import { formatCantidad } from "@/lib/format";
-import { fieldClass, primaryButtonClass, quietButtonClass, secondaryButtonClass } from "@/lib/styles";
+import { fieldClass, primaryButtonClass, quietButtonClass, secondaryButtonClass, selectClass } from "@/lib/styles";
 import { asignarUbicacion, moverUbicacion } from "@/server/almacen-actions";
 import type { CompartimentoDetalle, ComponenteOpcion, DestinoCompartimento } from "@/server/almacenes";
 
@@ -114,7 +114,7 @@ function AsignarForm({
       <label htmlFor={`componente-${compartimentoId}`} className="sr-only">
         Componente
       </label>
-      <select id={`componente-${compartimentoId}`} name="componenteId" required defaultValue="" className={fieldClass}>
+      <select id={`componente-${compartimentoId}`} name="componenteId" required defaultValue="" className={selectClass}>
         <option value="" disabled>
           Elegí un componente
         </option>
@@ -176,7 +176,7 @@ function MoverForm({
         <label className="sr-only" htmlFor={`destino-${origenId}-${componenteId}`}>
           Compartimento de destino
         </label>
-        <select id={`destino-${origenId}-${componenteId}`} name="destinoId" required defaultValue="" className={fieldClass}>
+        <select id={`destino-${origenId}-${componenteId}`} name="destinoId" required defaultValue="" className={selectClass}>
           <option value="" disabled>
             A otro compartimento
           </option>

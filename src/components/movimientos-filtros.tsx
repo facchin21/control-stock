@@ -1,6 +1,6 @@
 "use client";
 
-import { fieldClass, primaryButtonClass, secondaryButtonClass } from "@/lib/styles";
+import { fieldClass, primaryButtonClass, secondaryButtonClass, selectClass } from "@/lib/styles";
 import type { ComponenteOpcion } from "@/server/movimientos";
 import type { ProyectoOpcion } from "@/server/proyectos";
 
@@ -44,7 +44,7 @@ export function MovimientosFiltros({
         <label htmlFor="filtro-tipo" className="block text-sm font-medium">
           Tipo
         </label>
-        <select id="filtro-tipo" name="tipo" defaultValue={tipo} className={fieldClass}>
+        <select id="filtro-tipo" name="tipo" defaultValue={tipo} className={selectClass}>
           <option value="">Todos</option>
           {tipos.map((item) => (
             <option key={item.value} value={item.value}>
@@ -57,7 +57,7 @@ export function MovimientosFiltros({
         <label htmlFor="filtro-componente" className="block text-sm font-medium">
           Componente
         </label>
-        <select id="filtro-componente" name="componente" defaultValue={componente} className={fieldClass}>
+        <select id="filtro-componente" name="componente" defaultValue={componente} className={selectClass}>
           <option value="">Todos</option>
           {componente && !conocido ? <option value={componente}>Componente que ya no está</option> : null}
           {componentes.map((item) => (
@@ -71,7 +71,7 @@ export function MovimientosFiltros({
         <label htmlFor="filtro-proyecto" className="block text-sm font-medium">
           Proyecto
         </label>
-        <select id="filtro-proyecto" name="proyecto" defaultValue={proyecto} className={fieldClass}>
+        <select id="filtro-proyecto" name="proyecto" defaultValue={proyecto} className={selectClass}>
           <option value="">Todos</option>
           {proyecto && !proyectoConocido ? <option value={proyecto}>Proyecto que ya no está</option> : null}
           {proyectos.map((item) => (

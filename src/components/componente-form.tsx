@@ -7,7 +7,7 @@ import { ComponenteImagen } from "@/components/componente-imagen";
 import { useAvisoError } from "@/components/use-aviso-error";
 import { ESTADO_LABEL, ESTADOS_COMPONENTE } from "@/lib/estados";
 import { MENSAJE_FOTO_LISTA, clasificarEnlaceFoto } from "@/lib/mercadolibre";
-import { fieldClass, panelClass, primaryButtonClass, secondaryButtonClass, stackActionsClass, textareaClass } from "@/lib/styles";
+import { fieldClass, panelClass, primaryButtonClass, secondaryButtonClass, selectClass, stackActionsClass, textareaClass } from "@/lib/styles";
 import { saveComponente, type FormState } from "@/server/actions";
 import { buscarFotoPublicacion } from "@/server/imagenes";
 import type { ComponenteFormValues } from "@/lib/validators";
@@ -163,7 +163,7 @@ export function ComponenteForm({
             onChange={update("estado")}
             aria-invalid={Boolean(errors.estado)}
             aria-describedby={errors.estado ? "estado-error" : undefined}
-            className={fieldClass}
+            className={selectClass}
           >
             {ESTADOS_COMPONENTE.map((estado) => (
               <option key={estado} value={estado}>

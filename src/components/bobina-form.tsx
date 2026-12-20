@@ -11,7 +11,7 @@ import {
   type BobinaFormValues,
   type ImpresionFormState,
 } from "@/lib/impresion";
-import { fieldClass, panelClass, primaryButtonClass, quietDangerClass, secondaryButtonClass, textareaClass } from "@/lib/styles";
+import { fieldClass, panelClass, primaryButtonClass, quietDangerClass, secondaryButtonClass, selectClass, textareaClass } from "@/lib/styles";
 import { deleteBobina, saveBobina } from "@/server/impresion-actions";
 
 const initialState: ImpresionFormState = {};
@@ -77,7 +77,7 @@ export function BobinaForm({
           <input id="umbralAlertaG" name="umbralAlertaG" inputMode="decimal" value={values.umbralAlertaG} onChange={update("umbralAlertaG")} className={fieldClass} />
         </Field>
         <Field id="estado" label="Estado" error={errors.estado}>
-          <select id="estado" name="estado" value={values.estado} onChange={update("estado")} className={fieldClass}>
+          <select id="estado" name="estado" value={values.estado} onChange={update("estado")} className={selectClass}>
             {ESTADOS_BOBINA.map((estado) => (
               <option key={estado} value={estado}>
                 {ESTADO_BOBINA_LABEL[estado]}
@@ -86,7 +86,7 @@ export function BobinaForm({
           </select>
         </Field>
         <Field id="almacenId" label="Almacén" error={errors.almacenId} className="sm:col-span-2">
-          <select id="almacenId" name="almacenId" value={values.almacenId} onChange={update("almacenId")} className={fieldClass}>
+          <select id="almacenId" name="almacenId" value={values.almacenId} onChange={update("almacenId")} className={selectClass}>
             <option value="">Sin ubicar</option>
             {almacenes.map((item) => (
               <option key={item.id} value={item.id}>

@@ -4,7 +4,7 @@ import { useActionState, useState, type Dispatch, type SetStateAction } from "re
 import Link from "next/link";
 import { useAvisoError } from "@/components/use-aviso-error";
 import { codigoAlmacen, type UbicacionState, type UbicacionVisible } from "@/lib/almacenes";
-import { fieldClass, primaryButtonClass, secondaryButtonClass } from "@/lib/styles";
+import { fieldClass, primaryButtonClass, secondaryButtonClass, selectClass } from "@/lib/styles";
 import { guardarUbicacionesComponente } from "@/server/almacen-actions";
 import type { DestinoCompartimento } from "@/server/almacenes";
 
@@ -59,7 +59,7 @@ export function UbicacionesForm({
                 value={fila.compartimentoId}
                 onChange={(event) => cambiar(setFilas, fila.key, { compartimentoId: event.target.value })}
                 aria-label={`Compartimento ${index + 1}`}
-                className={fieldClass}
+                className={selectClass}
               >
                 <option value="">Elegí un compartimento</option>
                 {grupos.map((grupo) => (

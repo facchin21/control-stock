@@ -5,7 +5,7 @@ import { useAvisoError } from "@/components/use-aviso-error";
 import { TIPO_MOVIMIENTO_DETALLE } from "@/lib/estados";
 import { formatCantidad } from "@/lib/format";
 import { previsualizarMovimiento } from "@/lib/movimientos";
-import { fieldClass, panelClass, primaryButtonClass, stackActionsClass } from "@/lib/styles";
+import { fieldClass, panelClass, primaryButtonClass, selectClass, stackActionsClass } from "@/lib/styles";
 import { registrarMovimiento, type MovimientoState } from "@/server/actions";
 import type { EstadoComponente } from "@/lib/estados";
 
@@ -62,7 +62,7 @@ export function MovimientoForm({
             onChange={(event) => setTipo(event.target.value as (typeof tipos)[number]["value"])}
             aria-invalid={Boolean(errors.tipo)}
             aria-describedby={describedBy("movimiento-tipo", true, errors.tipo)}
-            className={fieldClass}
+            className={selectClass}
           >
             {tipos.map((item) => (
               <option key={item.value} value={item.value}>

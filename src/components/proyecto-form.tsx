@@ -9,7 +9,7 @@ import {
   type ProyectoFormState,
   type ProyectoFormValues,
 } from "@/lib/proyectos";
-import { fieldClass, panelClass, primaryButtonClass, secondaryButtonClass, stackActionsClass, textareaClass } from "@/lib/styles";
+import { fieldClass, panelClass, primaryButtonClass, secondaryButtonClass, selectClass, stackActionsClass, textareaClass } from "@/lib/styles";
 import { saveProyecto } from "@/server/proyecto-actions";
 
 const initialState: ProyectoFormState = {};
@@ -64,7 +64,7 @@ export function ProyectoForm({
             onChange={update("estado")}
             aria-invalid={Boolean(errors.estado)}
             aria-describedby={errors.estado ? "estado-error" : undefined}
-            className={fieldClass}
+            className={selectClass}
           >
             {ESTADOS_PROYECTO.map((estado) => (
               <option key={estado} value={estado}>
