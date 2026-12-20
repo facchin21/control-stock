@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useAvisoError } from "@/components/use-aviso-error";
 import { alcanzaStock, coincidir, parsearBom, type FilaBom, type PiezaBom } from "@/lib/bom";
 import { formatCantidad } from "@/lib/format";
-import { fieldClass, primaryButtonClass, secondaryButtonClass, selectClass, textareaClass } from "@/lib/styles";
+import { primaryButtonClass, secondaryButtonClass, selectClass, textareaClass } from "@/lib/styles";
 import { importarBom, type BomState } from "@/server/bom-actions";
 
 const inicial: BomState = {};
